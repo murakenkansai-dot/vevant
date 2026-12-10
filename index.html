@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYNDICATE OPERATIONS | 統合管理ポータル</title>
+  <title>SYNDICATE OPERATIONS | 統合組織管理ポータル</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans JP -->
@@ -17,7 +17,6 @@
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       background-color: #f0f2f5;
     }
-    /* カスタムスクロールバー */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -53,10 +52,10 @@
       </div>
 
       <!-- ログインフォーム -->
-      <form id="login-form" class="p-8 space-y-5">
+      <form id="login-form" class="p-7 space-y-4">
         <div>
           <label for="login-id" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-            アカウント ID
+            ログイン ID
           </label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -108,11 +107,20 @@
           <span>システムへログイン</span>
         </button>
 
-        <div class="pt-3 border-t border-slate-100 text-center">
-          <p class="text-[11px] text-slate-400">
-            ※ 権限のないアクセスは記録されます。<br>
-            アカウント発行はシステム管理者（C03）にお問い合わせください。
-          </p>
+        <!-- 動作確認用テストアカウントヒント -->
+        <div class="pt-3 border-t border-slate-200">
+          <details class="text-xs text-slate-500 group">
+            <summary class="cursor-pointer font-semibold text-slate-600 hover:text-[#234572] flex items-center justify-between select-none">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>動作確認用アカウント一覧（クリックで表示）</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div id="login-hint-list" class="mt-2.5 p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1.5 text-[11px] max-h-40 overflow-y-auto">
+              <!-- JSで動的生成 -->
+            </div>
+          </details>
         </div>
       </form>
     </div>
@@ -140,35 +148,42 @@
           </div>
         </div>
 
-        <!-- 右側：ユーザー情報＆ログアウト -->
-        <div class="flex items-center gap-3 sm:gap-4">
-          <div class="hidden sm:flex items-center gap-2.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
-            <div class="w-7 h-7 rounded-full bg-sky-500/30 flex items-center justify-center text-xs font-bold text-sky-100 border border-sky-300/40">
-              <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+        <!-- 右側：ユーザー情報（クリックで名前変更）＆ログアウト -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <button
+            onclick="openProfileModal()"
+            title="表示名を変更する"
+            class="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full border border-white/15 transition cursor-pointer text-left"
+          >
+            <div class="w-7 h-7 rounded-full bg-sky-500/30 flex items-center justify-center text-xs font-bold text-sky-100 border border-sky-300/40 shrink-0">
+              <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
             </div>
             <div class="text-xs leading-tight pr-1">
-              <span id="header-user-id" class="font-bold block">C03</span>
-              <span id="header-user-role" class="text-[10px] text-sky-200 block">上層部 / 管理者</span>
+              <div class="flex items-center gap-1.5">
+                <span id="header-user-name" class="font-bold truncate max-w-[110px] sm:max-w-[160px]">指令官 C03</span>
+                <i data-lucide="pencil" class="w-3 h-3 text-sky-300 shrink-0"></i>
+              </div>
+              <span id="header-user-meta" class="text-[10px] text-sky-200 block">ID: C03 / 上層部</span>
             </div>
-          </div>
+          </button>
 
           <button
             id="logout-btn"
-            class="px-3.5 py-1.5 bg-white/10 hover:bg-red-600/80 border border-white/25 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+            class="px-3 py-1.5 bg-white/10 hover:bg-red-600/80 border border-white/25 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span>ログアウト</span>
+            <span class="hidden sm:inline">ログアウト</span>
           </button>
         </div>
       </div>
 
       <!-- サブステータスバー -->
       <div class="bg-[#2e6b9e] px-4 lg:px-6 py-1.5 text-xs text-sky-50 flex items-center justify-between border-t border-white/10">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="status-banner-text">Logged in as: C03（上層部）</span>
+        <div class="flex items-center gap-2 truncate">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span id="status-banner-text" class="truncate">Logged in as: 指令官 C03（ID: C03 / 上層部）</span>
         </div>
-        <span id="current-date-display" class="text-[11px] text-sky-100 hidden sm:inline"></span>
+        <span id="current-date-display" class="text-[11px] text-sky-100 hidden sm:inline shrink-0"></span>
       </div>
     </header>
 
@@ -201,12 +216,20 @@
 
           <button data-nav="calendar" onclick="navigateTo('calendar')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition text-left">
             <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
-            <span>作戦・業務カレンダー</span>
+            <span>任務・業務カレンダー</span>
+          </button>
+
+          <button data-nav="comms" onclick="navigateTo('comms')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition text-left">
+            <span class="flex items-center gap-3">
+              <i data-lucide="message-square" class="w-4 h-4 text-sky-600 shrink-0"></i>
+              <span>全員連絡（通信）</span>
+            </span>
+            <span id="comms-count-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800">0</span>
           </button>
 
           <!-- 部署ページグループ -->
           <div class="pt-4 pb-1 px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-            <span>部署ページ</span>
+            <span>部隊ページ</span>
             <span id="dept-access-badge" class="text-[10px] font-normal text-slate-500"></span>
           </div>
 
@@ -237,13 +260,19 @@
           </div>
         </div>
 
-        <!-- サイドバー下部：ログイン中アカウント概要 -->
-        <div class="p-4 border-t border-slate-200 bg-slate-50">
-          <div class="text-xs text-slate-500 mb-1">現在の権限レベル</div>
-          <div id="sidebar-role-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#234572] text-white">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-            <span id="sidebar-role-text">上層部</span>
+        <!-- サイドバー下部：表示名変更ボタン＆現在の権限 -->
+        <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500">現在の権限</span>
+            <span id="sidebar-role-text" class="text-xs font-bold px-2 py-0.5 rounded bg-[#234572] text-white">上層部</span>
           </div>
+          <button
+            onclick="openProfileModal()"
+            class="w-full py-2 px-3 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="user-pen" class="w-3.5 h-3.5 text-[#234572]"></i>
+            <span>表示名（コードネーム）変更</span>
+          </button>
         </div>
       </aside>
 
@@ -254,20 +283,38 @@
         <section id="view-dashboard" class="view-section space-y-6">
           <div class="bg-gradient-to-r from-[#1e3a5f] to-[#2c5282] rounded-xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 class="text-xl sm:text-2xl font-bold">統合管理ポータルへようこそ</h2>
-              <p id="welcome-subtext" class="text-sky-100 text-sm mt-1">現在のログインID: C03 / 所属: 上層部</p>
+              <h2 id="welcome-heading" class="text-xl sm:text-2xl font-bold">ようこそ、指令官 C03</h2>
+              <p id="welcome-subtext" class="text-sky-100 text-sm mt-1">ログインID: C03 / 所属・権限: 上層部</p>
             </div>
-            <div class="flex gap-2">
-              <button onclick="navigateTo('calendar')" class="px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/25 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="calendar" class="w-4 h-4"></i>
-                <span>カレンダーを見る</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openProfileModal()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/25 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="user-pen" class="w-4 h-4"></i>
+                <span>名前を変更</span>
               </button>
+              <button onclick="navigateTo('comms')" class="px-3.5 py-2 bg-sky-500/30 hover:bg-sky-500/40 border border-sky-300/30 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="message-square" class="w-4 h-4"></i>
+                <span>全員連絡へ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 自分への個人任務サマリー（全ユーザー共通クイック確認） -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-600"></i>
+                <span>あなた宛ての個人任務リスト</span>
+              </h3>
+              <span id="dashboard-my-task-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0 件</span>
+            </div>
+            <div id="dashboard-my-tasks" class="space-y-2">
+              <!-- JSで動的生成 -->
             </div>
           </div>
 
           <!-- アクセス可能な部署カード一覧 -->
           <div>
-            <h3 class="text-sm font-bold text-slate-600 uppercase tracking-wider mb-3">所属・閲覧可能セクション</h3>
+            <h3 class="text-sm font-bold text-slate-600 uppercase tracking-wider mb-3">所属・閲覧可能部隊ページ</h3>
             <div id="dashboard-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5">
               <!-- JSで動的生成 -->
             </div>
@@ -278,10 +325,10 @@
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-bold text-slate-800 flex items-center gap-2">
                 <i data-lucide="calendar-clock" class="w-5 h-5 text-[#234572]"></i>
-                <span>直近のスケジュール</span>
+                <span>直近のスケジュール・任務日</span>
               </h3>
-              <button onclick="navigateTo('calendar')" class="text-xs font-semibold text-[#234572] hover:underline">
-                すべて表示 →
+              <button onclick="navigateTo('calendar')" class="text-xs font-semibold text-[#234572] hover:underline cursor-pointer">
+                カレンダーを開く →
               </button>
             </div>
             <div id="dashboard-upcoming-events" class="divide-y divide-slate-100">
@@ -302,7 +349,7 @@
             </div>
             <button onclick="resetAllData()" class="self-start sm:self-auto px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span>データを初期状態に戻す</span>
+              <span>全データを初期状態に戻す</span>
             </button>
           </div>
 
@@ -311,7 +358,7 @@
             <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
                 <i data-lucide="users" class="w-4 h-4 text-[#234572]"></i>
-                <span>アカウント・アクセス権限管理 (USER ACCOUNTS & ACCESS CONTROL)</span>
+                <span>アカウント・名前・権限管理</span>
               </h3>
               <span id="user-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">0 名</span>
             </div>
@@ -323,14 +370,24 @@
                   <i data-lucide="user-plus" class="w-4 h-4 text-[#234572]"></i>
                   <span>新規アカウント登録</span>
                 </h4>
-                <form id="add-user-form" class="space-y-4">
+                <form id="add-user-form" class="space-y-3.5">
                   <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">アカウントID / 名前</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">ログイン ID（半角英数字推奨）</label>
                     <input
                       type="text"
                       id="new-user-id"
                       required
-                      placeholder="例: A01, Tanaka"
+                      placeholder="例: B05"
+                      class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#234572]"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">表示名（コードネーム / 氏名）</label>
+                    <input
+                      type="text"
+                      id="new-user-name"
+                      required
+                      placeholder="例: 佐藤 健太 / ハヤブサ"
                       class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#234572]"
                     />
                   </div>
@@ -353,7 +410,7 @@
                       <option value="戦闘部隊">戦闘部隊</option>
                       <option value="諜報部隊">諜報部隊</option>
                       <option value="技術部隊">技術部隊</option>
-                      <option value="上層部">上層部（全部署閲覧・予定追加可）</option>
+                      <option value="上層部">上層部（全部署閲覧・任務作成可）</option>
                     </select>
                   </div>
                   <button
@@ -372,9 +429,10 @@
                   <table class="w-full text-left border-collapse">
                     <thead>
                       <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
-                        <th class="py-3 px-4">ID / 名前</th>
+                        <th class="py-3 px-4">ログインID</th>
+                        <th class="py-3 px-4">表示名（編集可）</th>
                         <th class="py-3 px-4">パスワード</th>
-                        <th class="py-3 px-4">所属部署 / 権限</th>
+                        <th class="py-3 px-4">所属 / 権限</th>
                         <th class="py-3 px-4 text-right">操作</th>
                       </tr>
                     </thead>
@@ -384,68 +442,100 @@
                   </table>
                 </div>
 
-                <!-- 権限仕様リファレンス -->
-                <div class="mt-4 bg-blue-50/70 border border-blue-200 rounded-xl p-4 text-xs text-slate-700 space-y-1.5">
+                <div class="mt-4 bg-blue-50/70 border border-blue-200 rounded-xl p-4 text-xs text-slate-700 space-y-1">
                   <div class="font-bold text-[#234572] flex items-center gap-1.5">
                     <i data-lucide="info" class="w-4 h-4"></i>
-                    <span>権限設定の仕様メモ</span>
+                    <span>運用ルール</span>
                   </div>
-                  <ul class="list-disc list-inside space-y-1 text-slate-600 pl-1">
-                    <li><strong>C03（あなた）</strong>：メンテナンス画面の利用、全部署の閲覧、カレンダー予定の追加・削除が可能です。</li>
-                    <li><strong>上層部</strong>：戦闘部隊・諜報部隊・技術部隊のすべてのページを閲覧でき、カレンダーに予定を追加・削除できます。</li>
-                    <li><strong>各部隊（戦闘・諜報・技術）</strong>：自分の所属部署のページと、カレンダー（閲覧のみ）にアクセスできます。</li>
-                  </ul>
+                  <p class="text-slate-600">
+                    ・任務の担当者選択や「全員連絡」での投稿者名には、ログインIDではなく設定された<strong>表示名</strong>が使用されます。<br>
+                    ・各隊員もログイン後、右上のプロフィールボタンから自分の表示名を自由に変更できます。
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: 部署ページ（戦闘・諜報・技術 共通テンプレート） ==================== -->
+        <!-- ==================== VIEW 3: 部署ページ（個人任務リスト＆部隊情報） ==================== -->
         <section id="view-department" class="view-section hidden space-y-6">
           <!-- 部署ヘッダーバナー -->
           <div id="dept-banner" class="rounded-xl p-6 text-white shadow-sm relative overflow-hidden">
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-4">
-                <div id="dept-icon-box" class="w-14 h-14 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center">
+                <div id="dept-icon-box" class="w-14 h-14 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
                   <!-- アイコン -->
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
                     <span id="dept-code" class="text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-black/25">UNIT-01</span>
-                    <span class="text-xs bg-white/20 px-2 py-0.5 rounded">アクセス許可済</span>
+                    <span id="dept-member-badge" class="text-xs bg-white/20 px-2 py-0.5 rounded">隊員数: - 名</span>
                   </div>
                   <h2 id="dept-title" class="text-2xl sm:text-3xl font-bold mt-1">戦闘部隊</h2>
                 </div>
               </div>
-              <div class="text-xs bg-black/20 px-3.5 py-2 rounded-lg border border-white/15">
-                ステータス: <span class="font-bold text-emerald-300">● 正常稼働中 (STANDBY)</span>
+              <div class="flex flex-col sm:items-end gap-1.5 text-xs">
+                <div class="bg-black/25 px-3 py-1.5 rounded-lg border border-white/15">
+                  閲覧者: <strong id="dept-viewer-name">-</strong>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 動作確認用プレースホルダー表示 -->
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center space-y-4">
-            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-              <i data-lucide="construction" class="w-8 h-8"></i>
+          <!-- 個人任務リストセクション -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 id="dept-task-section-title" class="font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-5 h-5 text-[#234572]"></i>
+                  <span>個人任務リスト（割り当てられた行動指示）</span>
+                </h3>
+                <p id="dept-task-section-sub" class="text-xs text-slate-500 mt-0.5">
+                  カレンダーの任務日からあなた宛てに配信された行動予定のみ表示されます。
+                </p>
+              </div>
+
+              <!-- 上層部専用：表示切り替えタブ（自分の任務 / 部隊全員の割り当て一覧） -->
+              <div id="dept-upper-filter-box" class="hidden bg-slate-200/80 p-1 rounded-lg flex items-center text-xs font-semibold">
+                <button
+                  type="button"
+                  id="tab-dept-mine"
+                  onclick="setDeptTaskFilter('mine')"
+                  class="px-3 py-1.5 rounded-md bg-white text-[#234572] shadow-xs transition cursor-pointer"
+                >
+                  自分宛てのみ
+                </button>
+                <button
+                  type="button"
+                  id="tab-dept-all"
+                  onclick="setDeptTaskFilter('all')"
+                  class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                >
+                  部隊全員の割り当て
+                </button>
+              </div>
             </div>
-            <div class="max-w-lg mx-auto space-y-2">
-              <h3 id="dept-placeholder-heading" class="text-lg font-bold text-slate-800">
-                戦闘部隊 専用ページ（動作確認用）
-              </h3>
-              <p class="text-sm text-slate-600 leading-relaxed">
-                このページは現在、アクセス権限および画面遷移の動作確認用として構築されています。<br>
-                部隊ごとの詳細コンテンツ（任務一覧・装備管理・報告書フォームなど）は動作確認後に実装予定です。
-              </p>
+
+            <div class="p-6">
+              <div id="dept-personal-tasks-list" class="space-y-3">
+                <!-- JSで動的生成 -->
+              </div>
             </div>
-            <div class="pt-4 flex flex-wrap justify-center gap-3 text-xs text-slate-500">
-              <span class="px-3 py-1.5 bg-slate-100 rounded-lg border border-slate-200">閲覧権限: 所属隊員 および 上層部のみ</span>
-              <span id="dept-member-count" class="px-3 py-1.5 bg-slate-100 rounded-lg border border-slate-200">登録隊員数: - 名</span>
+          </div>
+
+          <!-- 所属隊員メンバー一覧カード -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+            <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider mb-4 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-[#234572]"></i>
+              <span id="dept-roster-heading">所属隊員名簿</span>
+            </h3>
+            <div id="dept-roster-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <!-- JSで動的生成 -->
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 4: カレンダー ==================== -->
+        <!-- ==================== VIEW 4: カレンダー（任務日＆個別行動指示割り当て） ==================== -->
         <section id="view-calendar" class="view-section hidden space-y-6">
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <!-- カレンダー上部ヘッダー -->
@@ -453,9 +543,11 @@
               <div>
                 <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                   <i data-lucide="calendar" class="w-5 h-5 text-[#234572]"></i>
-                  <span>作戦・業務スケジュールカレンダー</span>
+                  <span>作戦・任務スケジュールカレンダー</span>
                 </h2>
-                <p class="text-xs text-slate-500 mt-1">組織全体の予定を確認できます。</p>
+                <p class="text-xs text-slate-500 mt-1">
+                  予定（任務の日）をクリックすると詳細と「誰が・何時に・どこで・何をするか」の行動指示を確認できます。
+                </p>
               </div>
 
               <!-- 上層部用：予定追加ボタン / 一般隊員用：閲覧専用バッジ -->
@@ -488,7 +580,6 @@
 
             <!-- カレンダーグリッド -->
             <div class="p-4 sm:p-6">
-              <!-- 曜日ヘッダー -->
               <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-500 pb-2 border-b border-slate-200">
                 <div class="text-rose-600">日</div>
                 <div>月</div>
@@ -498,7 +589,6 @@
                 <div>金</div>
                 <div class="text-blue-600">土</div>
               </div>
-              <!-- 日付セルコンテナ -->
               <div id="calendar-grid" class="grid grid-cols-7 border-l border-t border-slate-200 mt-1">
                 <!-- JSで動的生成 -->
               </div>
@@ -509,11 +599,81 @@
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
             <h3 id="month-events-heading" class="font-bold text-slate-800 mb-4 flex items-center gap-2">
               <i data-lucide="list" class="w-4 h-4 text-[#234572]"></i>
-              <span>今月の予定一覧</span>
+              <span>今月の任務・予定一覧（クリックで個別行動指示を設定・閲覧）</span>
             </h3>
-            <div id="month-events-list" class="space-y-2.5">
+            <div id="month-events-list" class="space-y-3">
               <!-- JSで動的生成 -->
             </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: 全員連絡（双方向通信チャンネル） ==================== -->
+        <section id="view-comms" class="view-section hidden space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <!-- ヘッダー -->
+            <div class="px-6 py-4 bg-[#1e3a5f] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                  <i data-lucide="radio" class="w-5 h-5 text-sky-300"></i>
+                  <span>全員連絡（統合通信チャンネル）</span>
+                </h2>
+                <p class="text-xs text-sky-200 mt-0.5">
+                  上層部・戦闘部隊・諜報部隊・技術部隊の全メンバーが双方向で連絡・共有できる掲示板です。
+                </p>
+              </div>
+              <div class="text-xs bg-white/10 px-3 py-1.5 rounded-lg border border-white/15 shrink-0">
+                発信者名: <strong id="comms-sender-preview">-</strong>
+              </div>
+            </div>
+
+            <!-- ピン留め（重要連絡）エリア -->
+            <div id="comms-pinned-area" class="hidden bg-amber-50/90 border-b border-amber-200 px-6 py-3.5 space-y-2">
+              <div class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                <span>重要通達（ピン留め）</span>
+              </div>
+              <div id="comms-pinned-list" class="space-y-2">
+                <!-- JSで動的生成 -->
+              </div>
+            </div>
+
+            <!-- メッセージタイムライン -->
+            <div id="comms-messages-container" class="p-5 sm:p-6 space-y-4 max-h-[520px] overflow-y-auto bg-slate-50/70">
+              <!-- JSで動的生成 -->
+            </div>
+
+            <!-- 投稿フォーム -->
+            <form id="comms-form" class="p-4 sm:p-5 bg-white border-t border-slate-200">
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="sm:w-36 shrink-0">
+                  <select
+                    id="comms-category"
+                    class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#234572]"
+                  >
+                    <option value="一般連絡">💬 一般連絡</option>
+                    <option value="作戦報告">📋 作戦報告</option>
+                    <option value="質問・確認">❓ 質問・確認</option>
+                    <option value="緊急共有">🚨 緊急共有</option>
+                  </select>
+                </div>
+                <div class="flex-1 flex gap-2">
+                  <input
+                    type="text"
+                    id="comms-input"
+                    required
+                    placeholder="全メンバーへメッセージを入力...（Enterで送信）"
+                    class="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#234572]"
+                  />
+                  <button
+                    type="submit"
+                    class="px-5 py-2.5 bg-[#234572] hover:bg-[#1a365d] text-white font-semibold rounded-lg text-xs transition flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer"
+                  >
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>送信</span>
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </section>
 
@@ -521,15 +681,15 @@
     </div>
   </div>
 
-  <!-- ==================== 3. 予定追加モーダル（上層部専用） ==================== -->
+  <!-- ==================== 3. 予定・任務日 新規追加モーダル（上層部専用） ==================== -->
   <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-fade-in">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="bg-[#234572] px-6 py-4 text-white flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
           <i data-lucide="calendar-plus" class="w-5 h-5 text-sky-300"></i>
-          <span>新規スケジュール追加（上層部権限）</span>
+          <span>新規スケジュール・任務日追加</span>
         </h3>
-        <button id="close-event-modal" class="text-white/70 hover:text-white transition cursor-pointer">
+        <button onclick="closeEventModal()" class="text-white/70 hover:text-white transition cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -546,18 +706,18 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">予定タイトル</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">任務・予定タイトル</label>
           <input
             type="text"
             id="event-title"
             required
-            placeholder="例: 合同作戦ブリーフィング"
+            placeholder="例: 第3地区 合同偵察・制圧作戦"
             class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#234572]"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">対象部署</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">主担当部署</label>
           <select
             id="event-target"
             class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#234572]"
@@ -571,11 +731,11 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">詳細メモ（任意）</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">作戦概要・全体メモ（任意）</label>
           <textarea
             id="event-desc"
-            rows="3"
-            placeholder="集合場所や注意事項などを入力"
+            rows="2"
+            placeholder="全体向けの注意事項など（個別割り当ては登録後に設定できます）"
             class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#234572]"
           ></textarea>
         </div>
@@ -583,7 +743,7 @@
         <div class="pt-2 flex items-center justify-end gap-2">
           <button
             type="button"
-            id="cancel-event-modal"
+            onclick="closeEventModal()"
             class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition cursor-pointer"
           >
             キャンセル
@@ -592,7 +752,195 @@
             type="submit"
             class="px-5 py-2 bg-[#234572] hover:bg-[#1a365d] text-white rounded-lg text-xs font-semibold transition shadow-sm cursor-pointer"
           >
-            予定を登録する
+            登録して個別行動を設定 →
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 任務日詳細＆「誰が・何時に・どこで・何をするか」管理モーダル ==================== -->
+  <div id="mission-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 my-auto max-h-[92vh] flex flex-col">
+      <!-- モーダルヘッダー -->
+      <div class="bg-[#1e3a5f] px-6 py-4 text-white flex items-center justify-between shrink-0">
+        <div class="min-w-0 pr-3">
+          <div class="flex items-center gap-2 text-xs text-sky-200">
+            <span id="md-date" class="font-mono font-bold bg-white/15 px-2 py-0.5 rounded">2026-12-10</span>
+            <span id="md-target" class="font-bold px-2 py-0.5 rounded bg-sky-500/30">全体</span>
+          </div>
+          <h3 id="md-title" class="font-bold text-lg truncate mt-1">任務タイトル</h3>
+        </div>
+        <button onclick="closeMissionDetailModal()" class="text-white/70 hover:text-white transition p-1 cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- スクロール可能な中身 -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- 概要説明 -->
+        <div id="md-desc-box" class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs text-slate-600">
+          <!-- JSで挿入 -->
+        </div>
+
+        <!-- 上層部専用：個別行動指示の追加・編集フォーム -->
+        <div id="md-upper-editor" class="hidden bg-blue-50/70 border border-blue-200 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 id="md-form-heading" class="font-bold text-sm text-[#1e3a5f] flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>個別行動リストを追加（隊員の部隊ページへ自動配信）</span>
+            </h4>
+            <button
+              type="button"
+              id="md-cancel-edit-btn"
+              onclick="resetAssignmentForm()"
+              class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer"
+            >
+              編集をキャンセル
+            </button>
+          </div>
+
+          <form id="assignment-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <input type="hidden" id="assign-edit-id" value="" />
+
+            <!-- 誰が（全登録ユーザーの名前から選択） -->
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">誰が（担当者・表示名）</label>
+              <select
+                id="assign-user-id"
+                required
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#234572]"
+              >
+                <!-- JSで全ユーザーの名前を生成 -->
+              </select>
+            </div>
+
+            <!-- 何時に -->
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">何時に（時間）</label>
+              <input
+                type="text"
+                id="assign-time"
+                required
+                placeholder="例: 09:00〜11:00"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#234572]"
+              />
+            </div>
+
+            <!-- どこで -->
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">どこで（場所）</label>
+              <input
+                type="text"
+                id="assign-location"
+                required
+                placeholder="例: 第3エリア・北ゲート"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#234572]"
+              />
+            </div>
+
+            <!-- 何をするか -->
+            <div class="sm:col-span-9">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">何をするか（具体的な任務・行動内容）</label>
+              <input
+                type="text"
+                id="assign-action"
+                required
+                placeholder="例: 監視ドローンの展開と通信状況のモニタリング"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#234572]"
+              />
+            </div>
+
+            <div class="sm:col-span-3 flex items-end">
+              <button
+                type="submit"
+                id="assign-submit-btn"
+                class="w-full py-2 px-3 bg-[#234572] hover:bg-[#1a365d] text-white font-bold rounded-lg text-xs transition flex items-center justify-center gap-1 shadow-sm cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>リスト追加</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 登録済みの個別行動リスト一覧 -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-[#234572]"></i>
+              <span>この日の個別行動リスト（誰が・何時に・どこで・何をするか）</span>
+            </h4>
+            <span id="md-assign-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 件</span>
+          </div>
+
+          <div id="md-assignments-list" class="space-y-2.5">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- フッター -->
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <div id="md-delete-event-area">
+          <!-- 上層部のみ任務日そのものの削除ボタン表示 -->
+        </div>
+        <button
+          onclick="closeMissionDetailModal()"
+          class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer"
+        >
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. プロフィール（表示名変更）モーダル ==================== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
+      <div class="bg-[#234572] px-6 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="user-pen" class="w-5 h-5 text-sky-300"></i>
+          <span>表示名（コードネーム）の設定</span>
+        </h3>
+        <button onclick="closeProfileModal()" class="text-white/70 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="profile-form" class="p-6 space-y-4">
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-600 space-y-1">
+          <div>ログインID: <strong id="prof-readonly-id" class="font-mono text-slate-800">C03</strong>（変更不可）</div>
+          <div>所属部署: <strong id="prof-readonly-role" class="text-slate-800">上層部</strong></div>
+        </div>
+
+        <div>
+          <label for="prof-display-name" class="block text-xs font-bold text-slate-600 mb-1.5">
+            表示名（任務割り当て・全員連絡で使用する名前）
+          </label>
+          <input
+            type="text"
+            id="prof-display-name"
+            required
+            maxlength="24"
+            placeholder="例: ゼロ / 佐藤 健太"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#234572]"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeProfileModal()"
+            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition cursor-pointer"
+          >
+            キャンセル
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 bg-[#234572] hover:bg-[#1a365d] text-white rounded-lg text-xs font-semibold transition shadow-sm cursor-pointer"
+          >
+            名前を保存する
           </button>
         </div>
       </form>
@@ -602,18 +950,13 @@
   <!-- ==================== JavaScript ロジック ==================== -->
   <script>
     // ---------------------------------------------------------
-    // 1. 初期データとLocalStorage管理
+    // 1. ストレージキーと初期データ定義
     // ---------------------------------------------------------
-    const STORAGE_KEY_USERS = 'syndicate_portal_users_v1';
-    const STORAGE_KEY_EVENTS = 'syndicate_portal_events_v1';
-    const STORAGE_KEY_SESSION = 'syndicate_portal_session_v1';
+    const STORAGE_KEY_USERS = 'syndicate_portal_users_v2';
+    const STORAGE_KEY_EVENTS = 'syndicate_portal_events_v2';
+    const STORAGE_KEY_MESSAGES = 'syndicate_portal_messages_v2';
+    const STORAGE_KEY_SESSION = 'syndicate_portal_session_v2';
 
-    // デフォルトユーザー一覧（C03は固定の最高管理者）
-    const DEFAULT_USERS = [
-      { id: 'C03', password: 'koiso3150', role: '上層部', isMaster: true }
-    ];
-
-    // 今日の日付ベースでサンプル予定を1件用意
     function getTodayISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -622,37 +965,149 @@
       return `${y}-${m}-${d}`;
     }
 
+    function getOffsetDateISO(offsetDays) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + offsetDays);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // デフォルトユーザー一覧（C03＋動作確認用の各部隊サンプルアカウント）
+    const DEFAULT_USERS = [
+      { id: 'C03', name: '指令官 C03', password: 'koiso3150', role: '上層部', isMaster: true },
+      { id: 'U01', name: '副指令・九条', password: 'upper01', role: '上層部', isMaster: false },
+      { id: 'A01', name: '剣崎 迅（レッド）', password: 'combat01', role: '戦闘部隊', isMaster: false },
+      { id: 'A02', name: '獅子堂 剛', password: 'combat02', role: '戦闘部隊', isMaster: false },
+      { id: 'S01', name: '霧島 零（シャドウ）', password: 'intel01', role: '諜報部隊', isMaster: false },
+      { id: 'T01', name: '水無瀬 湊（ギア）', password: 'tech01', role: '技術部隊', isMaster: false }
+    ];
+
+    // デフォルトの任務イベント＆個別行動割り当てサンプル
     const DEFAULT_EVENTS = [
       {
-        id: 'evt-init-1',
+        id: 'evt-sample-1',
         date: getTodayISO(),
-        title: '統合システム稼働・定例報告',
+        title: '第3エリア 合同警戒・通信網点検作戦',
         target: '全体',
-        description: '各部隊の動作確認および定例ステータス共有。'
+        description: '各部隊の連携テストおよび拠点周辺の警戒監視を実施する。各自割り当てられた時間・場所へ集合すること。',
+        assignments: [
+          {
+            id: 'asg-1',
+            userId: 'A01',
+            time: '10:00〜12:00',
+            location: '第3エリア・北ゲート前',
+            action: 'ゲート周辺の警備および不審車両の検問対応',
+            completed: false
+          },
+          {
+            id: 'asg-2',
+            userId: 'S01',
+            time: '13:00〜15:30',
+            location: '中央タワー・監視室B',
+            action: '周辺地域の通信傍受および偵察データの解析報告',
+            completed: false
+          },
+          {
+            id: 'asg-3',
+            userId: 'T01',
+            time: '14:00〜16:00',
+            location: '地下ラボ・第2サーバー室',
+            action: '暗号化通信リレー装置のメンテナンスと動作確認',
+            completed: true
+          }
+        ]
+      },
+      {
+        id: 'evt-sample-2',
+        date: getOffsetDateISO(2),
+        title: '夜間強襲シミュレーション訓練',
+        target: '戦闘部隊',
+        description: '戦闘部隊を中心とした実戦形式の夜間演習。',
+        assignments: [
+          {
+            id: 'asg-4',
+            userId: 'A01',
+            time: '20:00〜22:00',
+            location: '第1演習場・Cブロック',
+            action: '前衛部隊の指揮および突入ルートの確保',
+            completed: false
+          },
+          {
+            id: 'asg-5',
+            userId: 'A02',
+            time: '20:00〜22:00',
+            location: '第1演習場・高台ポイント',
+            action: '後方支援および重装備の展開',
+            completed: false
+          }
+        ]
+      }
+    ];
+
+    // デフォルトの全員連絡メッセージサンプル
+    const DEFAULT_MESSAGES = [
+      {
+        id: 'msg-1',
+        userId: 'C03',
+        category: '緊急共有',
+        text: '統合管理ポータルが稼働しました。各自、自分の表示名（コードネーム）と部隊ページの個人任務リストを確認してください。',
+        timestamp: '2026/12/10 09:00',
+        pinned: true
+      },
+      {
+        id: 'msg-2',
+        userId: 'T01',
+        category: '作戦報告',
+        text: '技術部隊より共有：暗号通信回線のテストはすべて正常にクリアしています。',
+        timestamp: '2026/12/10 10:15',
+        pinned: false
+      },
+      {
+        id: 'msg-3',
+        userId: 'A01',
+        category: '一般連絡',
+        text: '戦闘部隊、本日の北ゲート警備の割り当てを確認しました。時間通りに現地へ展開します。',
+        timestamp: '2026/12/10 10:42',
+        pinned: false
       }
     ];
 
     let users = [];
     let events = [];
+    let messages = [];
     let currentUser = null;
     let currentView = 'dashboard';
-    let calendarDate = new Date(); // 表示中の年月
+    let calendarDate = new Date();
+    let activeMissionEventId = null; // モーダルで開いている任務イベントID
+    let deptTaskFilter = 'mine'; // 上層部が部隊ページを見た時のフィルタ ('mine' | 'all')
 
     function loadData() {
       try {
         const savedUsers = localStorage.getItem(STORAGE_KEY_USERS);
-        users = savedUsers ? JSON.parse(savedUsers) : [...DEFAULT_USERS];
-        // C03が常に存在することを保証
+        users = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
         if (!users.some(u => u.id === 'C03')) {
-          users.unshift({ id: 'C03', password: 'koiso3150', role: '上層部', isMaster: true });
+          users.unshift({ id: 'C03', name: '指令官 C03', password: 'koiso3150', role: '上層部', isMaster: true });
         }
+        // nameプロパティ欠損対策
+        users.forEach(u => {
+          if (!u.name) u.name = u.id;
+        });
 
         const savedEvents = localStorage.getItem(STORAGE_KEY_EVENTS);
-        events = savedEvents ? JSON.parse(savedEvents) : [...DEFAULT_EVENTS];
+        events = savedEvents ? JSON.parse(savedEvents) : JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+        events.forEach(ev => {
+          if (!Array.isArray(ev.assignments)) ev.assignments = [];
+        });
+
+        const savedMessages = localStorage.getItem(STORAGE_KEY_MESSAGES);
+        messages = savedMessages ? JSON.parse(savedMessages) : JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
       } catch (e) {
-        console.error('Storage load error:', e);
-        users = [...DEFAULT_USERS];
-        events = [...DEFAULT_EVENTS];
+        console.error('Data load error:', e);
+        users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+        events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+        messages = JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
       }
     }
 
@@ -664,9 +1119,22 @@
       localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events));
     }
 
+    function saveMessages() {
+      localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(messages));
+    }
+
     // ---------------------------------------------------------
-    // 2. トースト通知ユーティリティ
+    // 2. ユーティリティ関数
     // ---------------------------------------------------------
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -689,18 +1157,10 @@
       }, 3000);
     }
 
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function getUserById(userId) {
+      return users.find(u => u.id === userId) || { id: userId, name: `不明(${userId})`, role: '未所属' };
     }
 
-    // ---------------------------------------------------------
-    // 3. 権限判定ヘルパー
-    // ---------------------------------------------------------
     function isMasterAdmin(user) {
       return user && user.id === 'C03';
     }
@@ -715,9 +1175,65 @@
       return user.role === deptName;
     }
 
+    function getRoleBadgeClass(role) {
+      switch (role) {
+        case '戦闘部隊': return 'bg-rose-100 text-rose-800 border-rose-200';
+        case '諜報部隊': return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        case '技術部隊': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case '上層部': return 'bg-amber-100 text-amber-800 border-amber-200';
+        default: return 'bg-slate-200 text-slate-800 border-slate-300';
+      }
+    }
+
+    function getTargetDotClass(target) {
+      switch (target) {
+        case '戦闘部隊': return 'bg-rose-500 text-white';
+        case '諜報部隊': return 'bg-indigo-500 text-white';
+        case '技術部隊': return 'bg-emerald-500 text-white';
+        case '上層部': return 'bg-amber-500 text-white';
+        default: return 'bg-[#234572] text-white';
+      }
+    }
+
+    function formatNowTimestamp() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${d} ${hh}:${mm}`;
+    }
+
     // ---------------------------------------------------------
-    // 4. ログイン・ログアウト処理
+    // 3. ログイン画面ヒント＆認証処理
     // ---------------------------------------------------------
+    function renderLoginHints() {
+      const container = document.getElementById('login-hint-list');
+      if (!container) return;
+      container.innerHTML = users.map(u => `
+        <div class="flex items-center justify-between py-1 border-b border-slate-200/70 last:border-0">
+          <div>
+            <span class="font-bold text-slate-700">${escapeHTML(u.name)}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded border ${getRoleBadgeClass(u.role)} ml-1">${escapeHTML(u.role)}</span>
+          </div>
+          <button
+            type="button"
+            onclick="fillLoginCredentials('${escapeHTML(u.id)}', '${escapeHTML(u.password)}')"
+            class="font-mono text-[10px] bg-white hover:bg-sky-50 text-[#234572] border border-slate-300 px-2 py-0.5 rounded cursor-pointer"
+            title="クリックで入力欄にセット"
+          >
+            ID: ${escapeHTML(u.id)} / PW: ${escapeHTML(u.password)}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.fillLoginCredentials = function (id, pw) {
+      document.getElementById('login-id').value = id;
+      document.getElementById('login-password').value = pw;
+    };
+
     document.getElementById('toggle-login-pw').addEventListener('click', function () {
       const pwInput = document.getElementById('login-password');
       const isPassword = pwInput.type === 'password';
@@ -740,31 +1256,43 @@
 
       errorBox.classList.add('hidden');
       currentUser = matched;
-      sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(matched));
+      sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ id: matched.id }));
       enterApp();
-      showToast(`ようこそ、${matched.id} さん（${matched.role}）`);
+      showToast(`ようこそ、${matched.name} さん（${matched.role}）`);
     });
 
     document.getElementById('logout-btn').addEventListener('click', function () {
       currentUser = null;
       sessionStorage.removeItem(STORAGE_KEY_SESSION);
       document.getElementById('login-form').reset();
+      renderLoginHints();
       document.getElementById('app-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
+      lucide.createIcons();
       showToast('ログアウトしました', 'info');
     });
+
+    function refreshUserUIHeaders() {
+      if (!currentUser) return;
+      const roleLabel = isMasterAdmin(currentUser) ? '上層部 / 管理者' : currentUser.role;
+      document.getElementById('header-user-name').textContent = currentUser.name;
+      document.getElementById('header-user-meta').textContent = `ID: ${currentUser.id} / ${roleLabel}`;
+      document.getElementById('status-banner-text').textContent =
+        `Logged in as: ${currentUser.name}（ID: ${currentUser.id} / ${roleLabel}）`;
+      document.getElementById('sidebar-role-text').textContent = roleLabel;
+      document.getElementById('welcome-heading').textContent = `ようこそ、${currentUser.name}`;
+      document.getElementById('welcome-subtext').textContent =
+        `ログインID: ${currentUser.id} / 所属・権限: ${roleLabel}`;
+      document.getElementById('comms-sender-preview').textContent =
+        `${currentUser.name}（${currentUser.role}）`;
+      document.getElementById('comms-count-pill').textContent = messages.length;
+    }
 
     function enterApp() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
 
-      // ヘッダー・サイドバー情報更新
-      const roleLabel = isMasterAdmin(currentUser) ? '上層部 / システム管理者' : currentUser.role;
-      document.getElementById('header-user-id').textContent = currentUser.id;
-      document.getElementById('header-user-role').textContent = roleLabel;
-      document.getElementById('status-banner-text').textContent = `Logged in as: ${currentUser.id}（${roleLabel}）`;
-      document.getElementById('sidebar-role-text').textContent = roleLabel;
-      document.getElementById('welcome-subtext').textContent = `現在のログインID: ${currentUser.id} / 所属・権限: ${roleLabel}`;
+      refreshUserUIHeaders();
 
       const now = new Date();
       document.getElementById('current-date-display').textContent =
@@ -780,9 +1308,9 @@
 
       // 部署ナビゲーションの権限制御
       const deptMap = [
-        { key: 'combat', name: '戦闘部隊', elId: 'nav-combat' },
-        { key: 'intel', name: '諜報部隊', elId: 'nav-intel' },
-        { key: 'tech', name: '技術部隊', elId: 'nav-tech' }
+        { name: '戦闘部隊', elId: 'nav-combat' },
+        { name: '諜報部隊', elId: 'nav-intel' },
+        { name: '技術部隊', elId: 'nav-tech' }
       ];
 
       deptMap.forEach(d => {
@@ -800,14 +1328,16 @@
       document.getElementById('dept-access-badge').textContent =
         isUpperManagement(currentUser) ? '全閲覧可' : '所属のみ';
 
+      // 上層部はデフォルトで部隊全員一覧を見やすいように設定
+      deptTaskFilter = isUpperManagement(currentUser) ? 'all' : 'mine';
+
       navigateTo('dashboard');
     }
 
     // ---------------------------------------------------------
-    // 5. 画面遷移（ルーティング）
+    // 4. 画面遷移（ルーティング）
     // ---------------------------------------------------------
     function navigateTo(viewName) {
-      // 権限チェック
       if (viewName === 'maintenance' && !isMasterAdmin(currentUser)) {
         showToast('メンテナンス画面はID: C03専用です', 'error');
         return;
@@ -826,11 +1356,8 @@
       }
 
       currentView = viewName;
-
-      // モバイルサイドバーを閉じる
       closeMobileSidebar();
 
-      // サイドバーのアクティブ状態更新
       document.querySelectorAll('.nav-item').forEach(btn => {
         if (btn.dataset.nav === viewName) {
           btn.classList.add('bg-[#234572]', 'text-white', 'shadow-xs');
@@ -841,7 +1368,6 @@
         }
       });
 
-      // 全ビューを一旦非表示
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
 
       if (viewName === 'dashboard') {
@@ -853,6 +1379,9 @@
       } else if (viewName === 'calendar') {
         renderCalendarView();
         document.getElementById('view-calendar').classList.remove('hidden');
+      } else if (viewName === 'comms') {
+        renderCommsView();
+        document.getElementById('view-comms').classList.remove('hidden');
       } else if (['combat', 'intel', 'tech'].includes(viewName)) {
         renderDepartmentView(viewName);
         document.getElementById('view-department').classList.remove('hidden');
@@ -861,7 +1390,7 @@
       lucide.createIcons();
     }
 
-    // モバイルサイドバー開閉
+    // モバイルサイドバー制御
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const sidebar = document.getElementById('sidebar');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
@@ -884,9 +1413,133 @@
     sidebarOverlay.addEventListener('click', closeMobileSidebar);
 
     // ---------------------------------------------------------
-    // 6. ダッシュボード描画
+    // 5. プロフィール（表示名変更）モーダル
+    // ---------------------------------------------------------
+    window.openProfileModal = function () {
+      if (!currentUser) return;
+      document.getElementById('prof-readonly-id').textContent = currentUser.id;
+      document.getElementById('prof-readonly-role').textContent = currentUser.role;
+      document.getElementById('prof-display-name').value = currentUser.name;
+      const modal = document.getElementById('profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    };
+
+    window.closeProfileModal = function () {
+      const modal = document.getElementById('profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    document.getElementById('profile-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const newName = document.getElementById('prof-display-name').value.trim();
+      if (!newName || !currentUser) return;
+
+      const userInStore = users.find(u => u.id === currentUser.id);
+      if (userInStore) {
+        userInStore.name = newName;
+        currentUser.name = newName;
+        saveUsers();
+      }
+
+      refreshUserUIHeaders();
+      closeProfileModal();
+      // 現在開いているビューを再描画して新名称を即座に反映
+      navigateTo(currentView);
+      showToast(`表示名を「${newName}」に更新しました`);
+    });
+
+    // ---------------------------------------------------------
+    // 6. 個人任務取得・完了トグル共通ロジック
+    // ---------------------------------------------------------
+    function getAllFlattenedAssignments() {
+      const list = [];
+      events.forEach(ev => {
+        (ev.assignments || []).forEach(asg => {
+          list.push({
+            ...asg,
+            eventId: ev.id,
+            eventDate: ev.date,
+            eventTitle: ev.title,
+            eventTarget: ev.target
+          });
+        });
+      });
+      // 日付昇順 → 時間昇順でソート
+      return list.sort((a, b) => {
+        const dCmp = a.eventDate.localeCompare(b.eventDate);
+        if (dCmp !== 0) return dCmp;
+        return (a.time || '').localeCompare(b.time || '');
+      });
+    }
+
+    window.toggleAssignmentComplete = function (eventId, assignId) {
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+      const asg = (ev.assignments || []).find(a => a.id === assignId);
+      if (!asg) return;
+
+      // 本人または上層部のみチェック切り替え可
+      if (asg.userId !== currentUser.id && !isUpperManagement(currentUser)) {
+        showToast('他の隊員の任務ステータスは変更できません', 'error');
+        return;
+      }
+
+      asg.completed = !asg.completed;
+      saveEvents();
+
+      if (currentView === 'dashboard') renderDashboard();
+      if (['combat', 'intel', 'tech'].includes(currentView)) renderDepartmentView(currentView);
+      if (activeMissionEventId === eventId) renderMissionDetailContent(eventId);
+      lucide.createIcons();
+      showToast(asg.completed ? '任務を「完了」にしました' : '任務を「未完了」に戻しました', 'info');
+    };
+
+    // ---------------------------------------------------------
+    // 7. ダッシュボード描画
     // ---------------------------------------------------------
     function renderDashboard() {
+      // 自分宛ての個人任務リスト
+      const myTasks = getAllFlattenedAssignments().filter(a => a.userId === currentUser.id);
+      document.getElementById('dashboard-my-task-count').textContent = `${myTasks.length} 件`;
+
+      const myTasksContainer = document.getElementById('dashboard-my-tasks');
+      if (myTasks.length === 0) {
+        myTasksContainer.innerHTML = `
+          <div class="text-xs text-slate-400 py-4 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
+            現在、あなた宛てに割り当てられている個別任務はありません。
+          </div>
+        `;
+      } else {
+        myTasksContainer.innerHTML = myTasks.map(t => `
+          <div class="p-3 rounded-lg border ${t.completed ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-amber-50/40 border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-start gap-3">
+              <button
+                onclick="toggleAssignmentComplete('${escapeHTML(t.eventId)}', '${escapeHTML(t.id)}')"
+                class="mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition cursor-pointer ${t.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300 hover:border-[#234572]'}"
+                title="完了チェック"
+              >
+                ${t.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+              </button>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-white">${escapeHTML(t.eventDate)}</span>
+                  <span class="font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">⏰ ${escapeHTML(t.time)}</span>
+                  <span class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">📍 ${escapeHTML(t.location)}</span>
+                  <span class="text-[11px] text-slate-500">（${escapeHTML(t.eventTitle)}）</span>
+                </div>
+                <p class="text-sm font-semibold ${t.completed ? 'line-through text-slate-400' : 'text-slate-800'}">
+                  ${escapeHTML(t.action)}
+                </p>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 部署カード
       const cardsContainer = document.getElementById('dashboard-cards');
       const departments = [
         {
@@ -896,8 +1549,7 @@
           icon: 'swords',
           color: 'text-rose-600',
           bg: 'bg-rose-50',
-          border: 'border-rose-200',
-          desc: '最前線での実働任務および防衛作戦を担当する部隊ページ。'
+          desc: '実働任務・防衛作戦を担当。所属隊員の個人任務リストを確認できます。'
         },
         {
           id: 'intel',
@@ -906,8 +1558,7 @@
           icon: 'eye',
           color: 'text-indigo-600',
           bg: 'bg-indigo-50',
-          border: 'border-indigo-200',
-          desc: '情報収集・分析・潜入工作および機密管理を担当する部隊ページ。'
+          desc: '情報収集・分析・潜入工作を担当。所属隊員の個人任務リストを確認できます。'
         },
         {
           id: 'tech',
@@ -916,8 +1567,7 @@
           icon: 'cpu',
           color: 'text-emerald-600',
           bg: 'bg-emerald-50',
-          border: 'border-emerald-200',
-          desc: '装備開発・システム保守・インフラ支援を担当する部隊ページ。'
+          desc: '装備開発・システム保守を担当。所属隊員の個人任務リストを確認できます。'
         }
       ];
 
@@ -942,7 +1592,7 @@
             <div class="mt-4 pt-3 border-t border-slate-100">
               ${allowed
                 ? `<button onclick="navigateTo('${dept.id}')" class="w-full py-2 px-3 bg-slate-800 hover:bg-[#234572] text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span>ページを開く</span>
+                    <span>部隊ページを開く</span>
                     <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                    </button>`
                 : `<button disabled class="w-full py-2 px-3 bg-slate-100 text-slate-400 text-xs font-semibold rounded-lg cursor-not-allowed">
@@ -954,40 +1604,49 @@
         `;
       }).join('');
 
-      // 直近の予定
+      // 直近のスケジュール
       const upcomingContainer = document.getElementById('dashboard-upcoming-events');
       const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
       if (sorted.length === 0) {
         upcomingContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">現在登録されている予定はありません。</p>`;
       } else {
         upcomingContainer.innerHTML = sorted.map(ev => `
-          <div class="py-3 flex items-center justify-between gap-3">
+          <div onclick="openMissionDetailModal('${escapeHTML(ev.id)}')" class="py-3 px-2 hover:bg-slate-50 rounded-lg flex items-center justify-between gap-3 cursor-pointer transition">
             <div class="flex items-center gap-3 min-w-0">
               <span class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-slate-100 text-slate-700 shrink-0">${escapeHTML(ev.date)}</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded ${getTargetBadgeClass(ev.target)} shrink-0">${escapeHTML(ev.target)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(ev.target)} shrink-0">${escapeHTML(ev.target)}</span>
               <span class="text-sm font-medium text-slate-800 truncate">${escapeHTML(ev.title)}</span>
             </div>
+            <span class="text-xs text-slate-400 shrink-0">行動指示 ${(ev.assignments || []).length}件 →</span>
           </div>
         `).join('');
       }
     }
 
     // ---------------------------------------------------------
-    // 7. メンテナンス画面（C03専用）
+    // 8. メンテナンス画面（C03専用）
     // ---------------------------------------------------------
     function renderMaintenance() {
       const tbody = document.getElementById('user-table-body');
       document.getElementById('user-count-badge').textContent = `${users.length} 名`;
 
-      tbody.innerHTML = users.map((u, idx) => {
+      tbody.innerHTML = users.map(u => {
         const isC03 = u.id === 'C03';
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-4 font-bold text-slate-800">
-              <div class="flex items-center gap-2">
+            <td class="py-3 px-4 font-mono font-bold text-slate-800">
+              <div class="flex items-center gap-1.5">
                 <span>${escapeHTML(u.id)}</span>
-                ${isC03 ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">MASTER</span>' : ''}
+                ${isC03 ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-sans font-bold">MASTER</span>' : ''}
               </div>
+            </td>
+            <td class="py-3 px-4">
+              <input
+                type="text"
+                value="${escapeHTML(u.name)}"
+                onchange="updateUserNameByAdmin('${escapeHTML(u.id)}', this.value)"
+                class="w-full min-w-[130px] px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#234572]"
+              />
             </td>
             <td class="py-3 px-4 font-mono text-xs text-slate-600">
               ${escapeHTML(u.password)}
@@ -1020,54 +1679,80 @@
     document.getElementById('add-user-form').addEventListener('submit', function (e) {
       e.preventDefault();
       const idVal = document.getElementById('new-user-id').value.trim();
+      const nameVal = document.getElementById('new-user-name').value.trim();
       const pwVal = document.getElementById('new-user-pw').value.trim();
       const roleVal = document.getElementById('new-user-role').value;
 
-      if (!idVal || !pwVal) return;
+      if (!idVal || !nameVal || !pwVal) return;
 
       if (users.some(u => u.id.toLowerCase() === idVal.toLowerCase())) {
-        showToast(`ID「${idVal}」は既に登録されています`, 'error');
+        showToast(`ログインID「${idVal}」は既に登録されています`, 'error');
         return;
       }
 
-      users.push({ id: idVal, password: pwVal, role: roleVal });
+      users.push({ id: idVal, name: nameVal, password: pwVal, role: roleVal, isMaster: false });
       saveUsers();
       this.reset();
       renderMaintenance();
       lucide.createIcons();
-      showToast(`アカウント「${idVal}（${roleVal}）」を追加しました`);
+      showToast(`「${nameVal}（ID: ${idVal} / ${roleVal}）」を登録しました`);
     });
+
+    window.updateUserNameByAdmin = function (userId, newName) {
+      const trimmed = newName.trim();
+      if (!trimmed) return;
+      const target = users.find(u => u.id === userId);
+      if (!target) return;
+      target.name = trimmed;
+      if (currentUser && currentUser.id === userId) {
+        currentUser.name = trimmed;
+        refreshUserUIHeaders();
+      }
+      saveUsers();
+      showToast(`${userId} の表示名を「${trimmed}」に変更しました`);
+    };
 
     window.updateUserRole = function (userId, newRole) {
       const target = users.find(u => u.id === userId);
       if (!target || target.id === 'C03') return;
       target.role = newRole;
       saveUsers();
-      showToast(`${userId} の所属を「${newRole}」に変更しました`);
+      showToast(`${target.name} の所属を「${newRole}」に変更しました`);
     };
 
     window.deleteUser = function (userId) {
       if (userId === 'C03') return;
+      const target = users.find(u => u.id === userId);
       users = users.filter(u => u.id !== userId);
       saveUsers();
       renderMaintenance();
       lucide.createIcons();
-      showToast(`アカウント「${userId}」を削除しました`, 'info');
+      showToast(`「${target ? target.name : userId}」を削除しました`, 'info');
     };
 
     window.resetAllData = function () {
-      users = [...DEFAULT_USERS];
-      events = [...DEFAULT_EVENTS];
+      users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+      events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+      messages = JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
       saveUsers();
       saveEvents();
+      saveMessages();
+      currentUser = users.find(u => u.id === 'C03');
+      refreshUserUIHeaders();
       renderMaintenance();
       lucide.createIcons();
-      showToast('アカウントと予定データを初期状態に戻しました', 'info');
+      showToast('全データを初期サンプル状態に戻しました', 'info');
     };
 
     // ---------------------------------------------------------
-    // 8. 部署ページ描画（プレースホルダー）
+    // 9. 部署ページ描画（個人任務リスト＆所属隊員名簿）
     // ---------------------------------------------------------
+    window.setDeptTaskFilter = function (mode) {
+      deptTaskFilter = mode;
+      renderDepartmentView(currentView);
+      lucide.createIcons();
+    };
+
     function renderDepartmentView(deptKey) {
       const configs = {
         combat: {
@@ -1096,35 +1781,130 @@
       document.getElementById('dept-code').textContent = cfg.code;
       document.getElementById('dept-title').textContent = cfg.title;
       document.getElementById('dept-icon-box').innerHTML = `<i data-lucide="${cfg.icon}" class="w-7 h-7 text-white"></i>`;
-      document.getElementById('dept-placeholder-heading').textContent = `${cfg.title} 専用ページ（動作確認用）`;
+      document.getElementById('dept-viewer-name').textContent = `${currentUser.name}（${currentUser.role}）`;
 
-      const memberCount = users.filter(u => u.role === cfg.title).length;
-      document.getElementById('dept-member-count').textContent = `登録隊員数: ${memberCount} 名`;
-    }
+      const deptMembers = users.filter(u => u.role === cfg.title);
+      const deptMemberIds = new Set(deptMembers.map(m => m.id));
+      document.getElementById('dept-member-badge').textContent = `所属隊員: ${deptMembers.length} 名`;
 
-    // ---------------------------------------------------------
-    // 9. カレンダー機能（上層部のみ追加・削除可能）
-    // ---------------------------------------------------------
-    function getTargetBadgeClass(target) {
-      switch (target) {
-        case '戦闘部隊': return 'bg-rose-100 text-rose-800';
-        case '諜報部隊': return 'bg-indigo-100 text-indigo-800';
-        case '技術部隊': return 'bg-emerald-100 text-emerald-800';
-        case '上層部': return 'bg-amber-100 text-amber-800';
-        default: return 'bg-[#234572] text-white';
+      // 上層部切り替えタブ制御
+      const upperFilterBox = document.getElementById('dept-upper-filter-box');
+      const tabMine = document.getElementById('tab-dept-mine');
+      const tabAll = document.getElementById('tab-dept-all');
+
+      if (isUpperManagement(currentUser)) {
+        upperFilterBox.classList.remove('hidden');
+        if (deptTaskFilter === 'mine') {
+          tabMine.className = 'px-3 py-1.5 rounded-md bg-white text-[#234572] shadow-xs transition cursor-pointer';
+          tabAll.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        } else {
+          tabAll.className = 'px-3 py-1.5 rounded-md bg-white text-[#234572] shadow-xs transition cursor-pointer';
+          tabMine.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
+      } else {
+        upperFilterBox.classList.add('hidden');
+        deptTaskFilter = 'mine';
+      }
+
+      // 任務リスト抽出
+      const allTasks = getAllFlattenedAssignments();
+      let displayTasks = [];
+
+      if (isUpperManagement(currentUser) && deptTaskFilter === 'all') {
+        // この部隊に所属する隊員全員分の割り当て任務を表示
+        displayTasks = allTasks.filter(t => deptMemberIds.has(t.userId));
+        document.getElementById('dept-task-section-title').innerHTML = `
+          <i data-lucide="list-checks" class="w-5 h-5 text-[#234572]"></i>
+          <span>${cfg.title} メンバー全員の割り当て任務一覧</span>
+        `;
+        document.getElementById('dept-task-section-sub').textContent =
+          `上層部モード：${cfg.title}の隊員に割り当てられたすべての個別行動指示を表示しています。`;
+      } else {
+        // 自分の分だけ配信表示
+        displayTasks = allTasks.filter(t => t.userId === currentUser.id);
+        document.getElementById('dept-task-section-title').innerHTML = `
+          <i data-lucide="list-checks" class="w-5 h-5 text-[#234572]"></i>
+          <span>${escapeHTML(currentUser.name)} さん専用の個人任務リスト</span>
+        `;
+        document.getElementById('dept-task-section-sub').textContent =
+          '上層部からあなた個人に割り当てられた行動指示（日付・時間・場所・内容）のみ表示されています。';
+      }
+
+      const listEl = document.getElementById('dept-personal-tasks-list');
+      if (displayTasks.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200 space-y-2">
+            <i data-lucide="inbox" class="w-8 h-8 text-slate-300 mx-auto"></i>
+            <p class="text-sm font-medium text-slate-500">現在割り当てられている任務はありません。</p>
+            <p class="text-xs text-slate-400">上層部がカレンダーの任務日から行動指示を割り当てると、ここに自動表示されます。</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = displayTasks.map(t => {
+          const assignee = getUserById(t.userId);
+          return `
+            <div class="p-4 rounded-xl border ${t.completed ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-300 shadow-2xs'} transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3.5">
+                <button
+                  onclick="toggleAssignmentComplete('${escapeHTML(t.eventId)}', '${escapeHTML(t.id)}')"
+                  class="mt-1 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition cursor-pointer ${t.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-400 hover:border-[#234572]'}"
+                  title="完了ステータス切替"
+                >
+                  ${t.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </button>
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-mono font-bold px-2.5 py-0.5 rounded bg-[#234572] text-white">${escapeHTML(t.eventDate)}</span>
+                    <span class="font-bold px-2.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200">⏰ ${escapeHTML(t.time)}</span>
+                    <span class="font-bold px-2.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">📍 ${escapeHTML(t.location)}</span>
+                    ${isUpperManagement(currentUser) && deptTaskFilter === 'all'
+                      ? `<span class="font-bold px-2.5 py-0.5 rounded bg-slate-800 text-white">担当: ${escapeHTML(assignee.name)}</span>`
+                      : ''
+                    }
+                  </div>
+                  <p class="text-sm sm:text-base font-bold ${t.completed ? 'line-through text-slate-400' : 'text-slate-800'}">
+                    ${escapeHTML(t.action)}
+                  </p>
+                  <div class="text-[11px] text-slate-500 flex items-center gap-1">
+                    <i data-lucide="flag" class="w-3 h-3"></i>
+                    <span>作戦名: ${escapeHTML(t.eventTitle)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="self-end sm:self-center shrink-0">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${t.completed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${t.completed ? '✓ 完了済' : '進行中 / 待機'}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 所属隊員名簿
+      document.getElementById('dept-roster-heading').textContent = `${cfg.title} 所属隊員名簿（${deptMembers.length}名）`;
+      const rosterGrid = document.getElementById('dept-roster-grid');
+      if (deptMembers.length === 0) {
+        rosterGrid.innerHTML = `<p class="text-xs text-slate-400 col-span-full">現在この部隊に配属されている隊員はいません。</p>`;
+      } else {
+        rosterGrid.innerHTML = deptMembers.map(m => `
+          <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+              ${escapeHTML(m.id)}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(m.name)}</div>
+              <div class="text-[11px] text-slate-500 font-mono">ID: ${escapeHTML(m.id)}</div>
+            </div>
+          </div>
+        `).join('');
       }
     }
 
-    function getTargetDotClass(target) {
-      switch (target) {
-        case '戦闘部隊': return 'bg-rose-500 text-white';
-        case '諜報部隊': return 'bg-indigo-500 text-white';
-        case '技術部隊': return 'bg-emerald-500 text-white';
-        case '上層部': return 'bg-amber-500 text-white';
-        default: return 'bg-[#234572] text-white';
-      }
-    }
-
+    // ---------------------------------------------------------
+    // 10. カレンダー＆任務日詳細（個別行動リスト割り当て）
+    // ---------------------------------------------------------
     function renderCalendarView() {
       const actionArea = document.getElementById('calendar-action-area');
       const canEdit = isUpperManagement(currentUser);
@@ -1133,73 +1913,77 @@
         actionArea.innerHTML = `
           <button onclick="openEventModal()" class="px-4 py-2.5 bg-[#234572] hover:bg-[#1a365d] text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>新しい予定を追加</span>
+            <span>任務日・予定を追加</span>
           </button>
         `;
       } else {
         actionArea.innerHTML = `
           <div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-600">
-            <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
-            <span>閲覧専用（予定の追加は上層部のみ可能）</span>
+            <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span>閲覧モード（予定クリックで行動指示を確認）</span>
           </div>
         `;
       }
 
       const year = calendarDate.getFullYear();
-      const month = calendarDate.getMonth(); // 0-11
+      const month = calendarDate.getMonth();
       document.getElementById('calendar-month-label').textContent = `${year}年 ${month + 1}月`;
       document.getElementById('month-events-heading').innerHTML = `
         <i data-lucide="list" class="w-4 h-4 text-[#234572]"></i>
-        <span>${year}年${month + 1}月の予定一覧</span>
+        <span>${year}年${month + 1}月の任務・予定一覧</span>
       `;
 
-      const firstDay = new Date(year, month, 1).getDay(); // 0(日)-6(土)
+      const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const todayStr = getTodayISO();
 
       const grid = document.getElementById('calendar-grid');
       let cellsHTML = '';
 
-      // 前月の空白セル
       for (let i = 0; i < firstDay; i++) {
-        cellsHTML += `<div class="min-h-[84px] sm:min-h-[100px] bg-slate-50/70 border-r border-b border-slate-200 p-1.5"></div>`;
+        cellsHTML += `<div class="min-h-[88px] sm:min-h-[108px] bg-slate-50/70 border-r border-b border-slate-200 p-1.5"></div>`;
       }
 
-      // 当月の日付セル
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayEvents = events.filter(e => e.date === dateStr);
         const isToday = dateStr === todayStr;
 
         const eventBadges = dayEvents.map(ev => `
-          <div class="text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded truncate font-medium ${getTargetDotClass(ev.target)}" title="[${escapeHTML(ev.target)}] ${escapeHTML(ev.title)}">
-            ${escapeHTML(ev.title)}
-          </div>
+          <button
+            type="button"
+            onclick="event.stopPropagation(); openMissionDetailModal('${escapeHTML(ev.id)}')"
+            class="w-full text-left text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded truncate font-semibold transition hover:opacity-90 cursor-pointer flex items-center justify-between gap-1 ${getTargetDotClass(ev.target)}"
+            title="クリックして詳細・個別行動リストを開く"
+          >
+            <span class="truncate">${escapeHTML(ev.title)}</span>
+            <span class="text-[9px] bg-black/25 px-1 rounded shrink-0">${(ev.assignments || []).length}</span>
+          </button>
         `).join('');
 
         cellsHTML += `
           <div
             ${canEdit ? `onclick="openEventModal('${dateStr}')"` : ''}
-            class="min-h-[84px] sm:min-h-[100px] bg-white border-r border-b border-slate-200 p-1.5 flex flex-col gap-1 transition ${canEdit ? 'hover:bg-sky-50/60 cursor-pointer' : ''} ${isToday ? 'bg-amber-50/40' : ''}"
+            class="min-h-[88px] sm:min-h-[108px] bg-white border-r border-b border-slate-200 p-1.5 flex flex-col gap-1 transition ${canEdit ? 'hover:bg-sky-50/50 cursor-pointer' : ''} ${isToday ? 'bg-amber-50/40' : ''}"
           >
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-[#234572] text-white' : 'text-slate-700'}">
                 ${day}
               </span>
+              ${canEdit ? '<span class="text-[10px] text-slate-300 hover:text-slate-500">+</span>' : ''}
             </div>
-            <div class="space-y-1 overflow-y-auto max-h-[64px]">
+            <div class="space-y-1 overflow-y-auto max-h-[72px]">
               ${eventBadges}
             </div>
           </div>
         `;
       }
 
-      // 末尾の空白セル補完
       const totalCells = firstDay + daysInMonth;
       const remainder = totalCells % 7;
       if (remainder !== 0) {
         for (let i = 0; i < 7 - remainder; i++) {
-          cellsHTML += `<div class="min-h-[84px] sm:min-h-[100px] bg-slate-50/70 border-r border-b border-slate-200 p-1.5"></div>`;
+          cellsHTML += `<div class="min-h-[88px] sm:min-h-[108px] bg-slate-50/70 border-r border-b border-slate-200 p-1.5"></div>`;
         }
       }
 
@@ -1215,25 +1999,32 @@
       if (monthEvents.length === 0) {
         listContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">この月の予定はまだ登録されていません。</p>`;
       } else {
-        listContainer.innerHTML = monthEvents.map(ev => `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-mono font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHTML(ev.date)}</span>
-                <span class="text-xs font-bold px-2 py-0.5 rounded ${getTargetBadgeClass(ev.target)}">${escapeHTML(ev.target)}</span>
-                <span class="text-sm font-bold text-slate-800">${escapeHTML(ev.title)}</span>
+        listContainer.innerHTML = monthEvents.map(ev => {
+          const assignCount = (ev.assignments || []).length;
+          return `
+            <div
+              onclick="openMissionDetailModal('${escapeHTML(ev.id)}')"
+              class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50/60 hover:border-sky-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
+            >
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-700 bg-white px-2.5 py-0.5 rounded border border-slate-200">${escapeHTML(ev.date)}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(ev.target)}">${escapeHTML(ev.target)}</span>
+                  <span class="text-sm font-bold text-slate-800">${escapeHTML(ev.title)}</span>
+                </div>
+                ${ev.description ? `<p class="text-xs text-slate-600 pl-1">${escapeHTML(ev.description)}</p>` : ''}
               </div>
-              ${ev.description ? `<p class="text-xs text-slate-600 pl-1">${escapeHTML(ev.description)}</p>` : ''}
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#234572]">
+                  個別行動リスト: ${assignCount} 件
+                </span>
+                <span class="px-3 py-1.5 bg-[#234572] text-white rounded-lg text-xs font-semibold">
+                  ${canEdit ? '行動指示を編集' : '詳細を見る'}
+                </span>
+              </div>
             </div>
-            ${canEdit
-              ? `<button onclick="deleteEvent('${escapeHTML(ev.id)}')" class="self-end sm:self-center px-2.5 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs font-semibold transition flex items-center gap-1 shrink-0 cursor-pointer">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  <span>削除</span>
-                 </button>`
-              : ''
-            }
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       lucide.createIcons();
@@ -1254,7 +2045,7 @@
       renderCalendarView();
     });
 
-    // モーダル制御（上層部のみ）
+    // 新規任務日モーダル（上層部専用）
     window.openEventModal = function (presetDate = '') {
       if (!isUpperManagement(currentUser)) {
         showToast('予定を追加できるのは上層部のみです', 'error');
@@ -1267,15 +2058,12 @@
       lucide.createIcons();
     };
 
-    function closeEventModal() {
+    window.closeEventModal = function () {
       const modal = document.getElementById('event-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.getElementById('add-event-form').reset();
-    }
-
-    document.getElementById('close-event-modal').addEventListener('click', closeEventModal);
-    document.getElementById('cancel-event-modal').addEventListener('click', closeEventModal);
+    };
 
     document.getElementById('add-event-form').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1288,32 +2076,410 @@
 
       if (!date || !title) return;
 
-      events.push({
+      const newEvt = {
         id: 'evt-' + Date.now(),
         date,
         title,
         target,
-        description
-      });
+        description,
+        assignments: []
+      };
+      events.push(newEvt);
       saveEvents();
       closeEventModal();
       renderCalendarView();
-      showToast('カレンダーに予定を追加しました');
+      showToast('任務日を登録しました。続けて個別行動リストを設定できます');
+      // 登録後すぐに個別行動指示モーダルを開く
+      openMissionDetailModal(newEvt.id);
     });
 
-    window.deleteEvent = function (eventId) {
+    // ---------------------------------------------------------
+    // 11. 任務日詳細＆「誰が・何時に・どこで・何をするか」モーダル処理
+    // ---------------------------------------------------------
+    window.openMissionDetailModal = function (eventId) {
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      activeMissionEventId = eventId;
+      resetAssignmentForm();
+      renderMissionDetailContent(eventId);
+
+      const modal = document.getElementById('mission-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    };
+
+    window.closeMissionDetailModal = function () {
+      activeMissionEventId = null;
+      const modal = document.getElementById('mission-detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderMissionDetailContent(eventId) {
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      const canEdit = isUpperManagement(currentUser);
+
+      document.getElementById('md-date').textContent = ev.date;
+      document.getElementById('md-target').textContent = ev.target;
+      document.getElementById('md-title').textContent = ev.title;
+      document.getElementById('md-desc-box').textContent =
+        ev.description ? `【全体概要】${ev.description}` : '【全体概要】特記事項なし';
+
+      // 上層部エディタ表示制御
+      const upperEditor = document.getElementById('md-upper-editor');
+      const deleteEventArea = document.getElementById('md-delete-event-area');
+
+      if (canEdit) {
+        upperEditor.classList.remove('hidden');
+        // 担当者プルダウンに全登録ユーザーの「表示名（所属）」をセット
+        const userSelect = document.getElementById('assign-user-id');
+        const currentSelected = userSelect.value;
+        userSelect.innerHTML = users.map(u => `
+          <option value="${escapeHTML(u.id)}">
+            ${escapeHTML(u.name)}（${escapeHTML(u.role)} / ID:${escapeHTML(u.id)}）
+          </option>
+        `).join('');
+        if (currentSelected && users.some(u => u.id === currentSelected)) {
+          userSelect.value = currentSelected;
+        }
+
+        deleteEventArea.innerHTML = `
+          <button
+            type="button"
+            onclick="deleteMissionEvent('${escapeHTML(ev.id)}')"
+            class="px-3 py-2 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 rounded-lg text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>この任務日ごと削除</span>
+          </button>
+        `;
+      } else {
+        upperEditor.classList.add('hidden');
+        deleteEventArea.innerHTML = `<span class="text-xs text-slate-400">※ 行動指示の編集は上層部のみ可能です</span>`;
+      }
+
+      // 個別行動リスト描画
+      const list = (ev.assignments || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      document.getElementById('md-assign-count').textContent = `${list.length} 件`;
+
+      const listContainer = document.getElementById('md-assignments-list');
+      if (list.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">
+            この日にはまだ個別行動リストが登録されていません。
+          </div>
+        `;
+      } else {
+        listContainer.innerHTML = list.map(asg => {
+          const member = getUserById(asg.userId);
+          const isMine = asg.userId === currentUser.id;
+          return `
+            <div class="p-3.5 rounded-xl border ${isMine ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="font-bold px-2.5 py-0.5 rounded bg-slate-800 text-white flex items-center gap-1">
+                    👤 ${escapeHTML(member.name)}
+                  </span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(member.role)}">
+                    ${escapeHTML(member.role)}
+                  </span>
+                  <span class="font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">
+                    ⏰ ${escapeHTML(asg.time)}
+                  </span>
+                  <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
+                    📍 ${escapeHTML(asg.location)}
+                  </span>
+                  ${asg.completed ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">✓ 完了</span>' : ''}
+                </div>
+                <p class="text-sm font-semibold text-slate-800 pl-0.5">
+                  ${escapeHTML(asg.action)}
+                </p>
+              </div>
+
+              ${canEdit ? `
+                <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                  <button
+                    type="button"
+                    onclick="editAssignment('${escapeHTML(ev.id)}', '${escapeHTML(asg.id)}')"
+                    class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition cursor-pointer"
+                  >
+                    編集
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteAssignment('${escapeHTML(ev.id)}', '${escapeHTML(asg.id)}')"
+                    class="px-2.5 py-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 rounded-lg text-xs font-semibold transition cursor-pointer"
+                  >
+                    削除
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    document.getElementById('assignment-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!isUpperManagement(currentUser) || !activeMissionEventId) return;
+
+      const ev = events.find(item => item.id === activeMissionEventId);
+      if (!ev) return;
+
+      const editId = document.getElementById('assign-edit-id').value;
+      const userId = document.getElementById('assign-user-id').value;
+      const time = document.getElementById('assign-time').value.trim();
+      const location = document.getElementById('assign-location').value.trim();
+      const action = document.getElementById('assign-action').value.trim();
+
+      if (!userId || !time || !location || !action) return;
+
+      const targetMember = getUserById(userId);
+
+      if (editId) {
+        const targetAsg = (ev.assignments || []).find(a => a.id === editId);
+        if (targetAsg) {
+          targetAsg.userId = userId;
+          targetAsg.time = time;
+          targetAsg.location = location;
+          targetAsg.action = action;
+        }
+        showToast(`${targetMember.name} への行動指示を更新しました`);
+      } else {
+        ev.assignments.push({
+          id: 'asg-' + Date.now(),
+          userId,
+          time,
+          location,
+          action,
+          completed: false
+        });
+        showToast(`${targetMember.name}（${targetMember.role}）の個人任務リストへ配信しました`);
+      }
+
+      saveEvents();
+      resetAssignmentForm();
+      renderMissionDetailContent(activeMissionEventId);
+      renderCalendarView();
+      lucide.createIcons();
+    });
+
+    window.editAssignment = function (eventId, assignId) {
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+      const asg = (ev.assignments || []).find(a => a.id === assignId);
+      if (!asg) return;
+
+      document.getElementById('assign-edit-id').value = asg.id;
+      document.getElementById('assign-user-id').value = asg.userId;
+      document.getElementById('assign-time').value = asg.time;
+      document.getElementById('assign-location').value = asg.location;
+      document.getElementById('assign-action').value = asg.action;
+
+      document.getElementById('md-form-heading').innerHTML = `
+        <i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i>
+        <span>個別行動リストを編集中</span>
+      `;
+      document.getElementById('assign-submit-btn').innerHTML = `
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        <span>更新保存</span>
+      `;
+      document.getElementById('md-cancel-edit-btn').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.resetAssignmentForm = function () {
+      document.getElementById('assign-edit-id').value = '';
+      document.getElementById('assign-time').value = '';
+      document.getElementById('assign-location').value = '';
+      document.getElementById('assign-action').value = '';
+
+      document.getElementById('md-form-heading').innerHTML = `
+        <i data-lucide="user-plus" class="w-4 h-4"></i>
+        <span>個別行動リストを追加（隊員の部隊ページへ自動配信）</span>
+      `;
+      document.getElementById('assign-submit-btn').innerHTML = `
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>リスト追加</span>
+      `;
+      document.getElementById('md-cancel-edit-btn').classList.add('hidden');
+    };
+
+    window.deleteAssignment = function (eventId, assignId) {
+      if (!isUpperManagement(currentUser)) return;
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+      ev.assignments = (ev.assignments || []).filter(a => a.id !== assignId);
+      saveEvents();
+      renderMissionDetailContent(eventId);
+      renderCalendarView();
+      lucide.createIcons();
+      showToast('個別行動リストから削除しました', 'info');
+    };
+
+    window.deleteMissionEvent = function (eventId) {
       if (!isUpperManagement(currentUser)) return;
       events = events.filter(e => e.id !== eventId);
       saveEvents();
+      closeMissionDetailModal();
       renderCalendarView();
-      showToast('予定を削除しました', 'info');
+      showToast('任務日を削除しました', 'info');
     };
 
     // ---------------------------------------------------------
-    // 10. 初期化実行
+    // 12. 全員連絡（双方向通信チャンネル）機能
+    // ---------------------------------------------------------
+    function renderCommsView() {
+      refreshUserUIHeaders();
+      const canManageAll = isUpperManagement(currentUser);
+
+      // ピン留め表示
+      const pinnedMsgs = messages.filter(m => m.pinned);
+      const pinnedArea = document.getElementById('comms-pinned-area');
+      const pinnedList = document.getElementById('comms-pinned-list');
+
+      if (pinnedMsgs.length > 0) {
+        pinnedArea.classList.remove('hidden');
+        pinnedList.innerHTML = pinnedMsgs.map(m => {
+          const sender = getUserById(m.userId);
+          return `
+            <div class="bg-white/90 border border-amber-300 rounded-lg px-3.5 py-2 text-xs flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="font-bold text-amber-900 mr-1.5">[${escapeHTML(sender.name)}]</span>
+                <span class="text-slate-800">${escapeHTML(m.text)}</span>
+              </div>
+              ${canManageAll ? `
+                <button onclick="togglePinMessage('${escapeHTML(m.id)}')" class="text-[11px] text-amber-700 hover:underline shrink-0 cursor-pointer">
+                  ピン解除
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        pinnedArea.classList.add('hidden');
+      }
+
+      // 全メッセージ一覧
+      const container = document.getElementById('comms-messages-container');
+      if (messages.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-xs text-slate-400">
+            まだメッセージはありません。最初の連絡を送信してください。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const sender = getUserById(m.userId);
+        const isMine = m.userId === currentUser.id;
+        const canDelete = isMine || canManageAll;
+
+        const catBadge =
+          m.category === '緊急共有' ? 'bg-red-100 text-red-700' :
+          m.category === '作戦報告' ? 'bg-blue-100 text-blue-700' :
+          m.category === '質問・確認' ? 'bg-purple-100 text-purple-700' :
+          'bg-slate-200 text-slate-700';
+
+        return `
+          <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+            <div class="max-w-2xl w-full sm:w-auto rounded-2xl p-4 border shadow-2xs ${isMine ? 'bg-[#eef4fb] border-sky-200' : 'bg-white border-slate-200'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-xs text-slate-900">${escapeHTML(sender.name)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(sender.role)}">
+                    ${escapeHTML(sender.role)}
+                  </span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded ${catBadge}">
+                    ${escapeHTML(m.category || '一般連絡')}
+                  </span>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400">${escapeHTML(m.timestamp)}</span>
+              </div>
+
+              <p class="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">${escapeHTML(m.text)}</p>
+
+              <div class="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-end gap-3 text-[11px]">
+                ${canManageAll ? `
+                  <button onclick="togglePinMessage('${escapeHTML(m.id)}')" class="text-slate-500 hover:text-amber-700 flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="pin" class="w-3 h-3"></i>
+                    <span>${m.pinned ? 'ピン解除' : '重要固定'}</span>
+                  </button>
+                ` : ''}
+                ${canDelete ? `
+                  <button onclick="deleteMessage('${escapeHTML(m.id)}')" class="text-slate-400 hover:text-red-600 flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    <span>削除</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    document.getElementById('comms-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const input = document.getElementById('comms-input');
+      const category = document.getElementById('comms-category').value;
+      const text = input.value.trim();
+      if (!text) return;
+
+      messages.push({
+        id: 'msg-' + Date.now(),
+        userId: currentUser.id,
+        category,
+        text,
+        timestamp: formatNowTimestamp(),
+        pinned: false
+      });
+
+      saveMessages();
+      input.value = '';
+      renderCommsView();
+      lucide.createIcons();
+    });
+
+    window.togglePinMessage = function (msgId) {
+      if (!isUpperManagement(currentUser)) return;
+      const msg = messages.find(m => m.id === msgId);
+      if (!msg) return;
+      msg.pinned = !msg.pinned;
+      saveMessages();
+      renderCommsView();
+      lucide.createIcons();
+      showToast(msg.pinned ? 'メッセージを重要通達として固定しました' : '固定を解除しました', 'info');
+    };
+
+    window.deleteMessage = function (msgId) {
+      const msg = messages.find(m => m.id === msgId);
+      if (!msg) return;
+      if (msg.userId !== currentUser.id && !isUpperManagement(currentUser)) return;
+
+      messages = messages.filter(m => m.id !== msgId);
+      saveMessages();
+      renderCommsView();
+      lucide.createIcons();
+      showToast('メッセージを削除しました', 'info');
+    };
+
+    // ---------------------------------------------------------
+    // 13. 初期化実行
     // ---------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
+      renderLoginHints();
       lucide.createIcons();
 
       // セッション復帰確認
@@ -1321,7 +2487,7 @@
       if (savedSession) {
         try {
           const parsed = JSON.parse(savedSession);
-          const validUser = users.find(u => u.id === parsed.id && u.password === parsed.password);
+          const validUser = users.find(u => u.id === parsed.id);
           if (validUser) {
             currentUser = validUser;
             enterApp();
