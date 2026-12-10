@@ -149,10 +149,9 @@
     <section id="loginView" class="card login-box">
       <h2 style="margin-top:0;">ログイン</h2>
       <p class="muted">ページを開くと自動でFirebase Realtime Databaseへ接続し、全データを同期します。</p>
-      <!-- form送信によるページリロードを完全防止 -->
       <div class="field">
-        <label for="loginId">ユーザーID（例: C03）</label>
-        <input id="loginId" type="text" autocomplete="username" placeholder="C03" />
+        <label for="loginId">ユーザーID</label>
+        <input id="loginId" type="text" autocomplete="username" placeholder="ユーザーIDを入力" />
       </div>
       <div class="field">
         <label for="loginPass">パスワード</label>
@@ -179,7 +178,7 @@
         <h3 style="margin-top:0;">部署・所属メンバー一覧</h3>
         <div class="row" style="margin-bottom:12px;">
           <label for="deptFilter" class="muted">表示部署:</label>
-          <select id="deptFilter" style="max-width:220px;">
+          <select id="deptFilter" style="max-width:240px;">
             <option value="ALL">全部署（戦闘部隊・情報部隊・技術部隊・上層部）</option>
             <option value="戦闘部隊">戦闘部隊</option>
             <option value="情報部隊">情報部隊</option>
@@ -221,12 +220,12 @@
               </select>
             </div>
             <div class="field">
-              <label for="calAssignee">担当者ID（任意・空欄可）</label>
-              <input id="calAssignee" type="text" placeholder="例: C03" />
+              <label for="calAssignee">担当者ID（任意）</label>
+              <input id="calAssignee" type="text" placeholder="担当者ID（空欄可）" />
             </div>
             <div class="field">
               <label for="calTitle">予定・任務内容</label>
-              <input id="calTitle" type="text" placeholder="例: 通信網点検" />
+              <input id="calTitle" type="text" placeholder="予定や任務内容を入力" />
             </div>
             <button id="btnAddEvent" type="button" class="primary">予定・任務を追加</button>
             <div id="calFeedback"></div>
@@ -266,15 +265,15 @@
           <div>
             <div class="field">
               <label for="admUserId">ユーザーID</label>
-              <input id="admUserId" type="text" placeholder="例: T01" />
+              <input id="admUserId" type="text" placeholder="ユーザーIDを入力" />
             </div>
             <div class="field">
               <label for="admName">表示名（ID名・氏名）</label>
-              <input id="admName" type="text" placeholder="例: 技術メンバー01" />
+              <input id="admName" type="text" placeholder="表示名を入力" />
             </div>
             <div class="field">
               <label for="admPass">パスワード</label>
-              <input id="admPass" type="text" placeholder="パスワード" />
+              <input id="admPass" type="text" placeholder="パスワードを入力" />
             </div>
             <div class="field">
               <label for="admDept">所属部署</label>
@@ -306,7 +305,6 @@
     </section>
   </main>
 
-  <!-- Firebase Realtime Database (v11.6.1) 自動接続モジュール -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -319,7 +317,6 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // 必要に応じてご自身のFirebaseプロジェクト設定に差し替えてください
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBC34TeEsT6ZK3cniX3-TMkJLbXp9a8juY",
       authDomain: "iodasgjheilquroawjgp.firebaseapp.com",
@@ -330,14 +327,13 @@
       appId: "1:697415735690:web:51843159d6446cd9419073"
     };
 
-    const DEPARTMENTS = ["戦闘部隊", "情報部隊", "技術部隊", "上層部"];
     const DEFAULT_USERS = {
       C03: {
         id: "C03",
         name: "C03（管理者）",
         password: "koiso3150",
-        department: "技術部隊", // 技術部隊に所属
-        role: "admin",          // 全4部署を閲覧・管理できる管理者権限は維持
+        department: "技術部隊",
+        role: "admin",
         canViewAllDepts: true
       }
     };
@@ -380,7 +376,6 @@
       el.innerHTML = `<div class="${isError ? "msg-error" : "msg-ok"}">${escapeHtml(message)}</div>`;
     }
 
-    // ページを開いたときに自動でFirebase Realtime Databaseへ接続
     function connectRealtimeDatabase() {
       setSyncStatus("warn", "Firebase 自動接続中...");
       try {
@@ -388,7 +383,6 @@
         const db = getDatabase(app);
         state.db = db;
 
-        // 接続状態監視
         onValue(ref(db, ".info/connected"), (snap) => {
           const isOnline = Boolean(snap.val());
           state.connected = isOnline;
@@ -400,12 +394,10 @@
           setSyncStatus("err", "接続エラー: " + err.message);
         });
 
-        // ユーザー・ID名・部署データ同期
         onValue(ref(db, "portal/users"), (snap) => {
           const cloudUsers = snap.val();
           if (cloudUsers && typeof cloudUsers === "object") {
             const merged = { ...DEFAULT_USERS, ...cloudUsers };
-            // C03は常に技術部隊所属＆全閲覧権限を維持
             merged.C03 = {
               ...DEFAULT_USERS.C03,
               ...(cloudUsers.C03 || {}),
@@ -416,12 +408,10 @@
             };
             state.users = merged;
           } else {
-            // 初回空の場合はC03初期データを書き込む
             set(ref(db, "portal/users/C03"), DEFAULT_USERS.C03).catch(() => {});
             state.users = { ...DEFAULT_USERS };
           }
 
-          // ログイン中ユーザーの最新情報を反映
           if (state.currentUser && state.users[state.currentUser.id]) {
             state.currentUser = state.users[state.currentUser.id];
             renderHeader();
@@ -432,19 +422,16 @@
           setSyncStatus("err", "ユーザー同期エラー: " + err.message);
         });
 
-        // 予定・任務同期
         onValue(ref(db, "portal/events"), (snap) => {
           state.events = snap.val() || {};
           renderEvents();
         });
 
-        // 個人タスク同期
         onValue(ref(db, "portal/tasks"), (snap) => {
           state.tasks = snap.val() || {};
           renderTasks();
         });
 
-        // リアルタイム通信同期
         onValue(ref(db, "portal/messages"), (snap) => {
           state.messages = snap.val() || {};
           renderMessages();
@@ -746,7 +733,6 @@
       });
     }
 
-    // すべてのボタン・入力イベントを登録
     document.getElementById("btnLogin").addEventListener("click", handleLogin);
     document.getElementById("loginPass").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -779,7 +765,6 @@
     });
     document.getElementById("btnSaveUser").addEventListener("click", saveUserAccount);
 
-    // ページ起動時に自動接続開始
     connectRealtimeDatabase();
   </script>
 </body>
