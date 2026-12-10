@@ -66,7 +66,7 @@
               id="login-id"
               required
               autocomplete="username"
-              placeholder="例: C03"
+              placeholder="IDを入力"
               class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2c5282] focus:border-transparent transition"
             />
           </div>
@@ -106,22 +106,6 @@
           <i data-lucide="log-in" class="w-4 h-4"></i>
           <span>システムへログイン</span>
         </button>
-
-        <!-- 動作確認用テストアカウントヒント -->
-        <div class="pt-3 border-t border-slate-200">
-          <details class="text-xs text-slate-500 group">
-            <summary class="cursor-pointer font-semibold text-slate-600 hover:text-[#234572] flex items-center justify-between select-none">
-              <span class="flex items-center gap-1.5">
-                <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-600"></i>
-                <span>動作確認用アカウント一覧（クリックで表示）</span>
-              </span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div id="login-hint-list" class="mt-2.5 p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1.5 text-[11px] max-h-40 overflow-y-auto">
-              <!-- JSで動的生成 -->
-            </div>
-          </details>
-        </div>
       </form>
     </div>
   </div>
@@ -148,8 +132,55 @@
           </div>
         </div>
 
-        <!-- 右側：ユーザー情報（クリックで名前変更）＆ログアウト -->
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- 右側：通知ベル・サウンド切替・ユーザー情報・ログアウト -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- サウンドON/OFF切替 -->
+          <button
+            id="sound-toggle-btn"
+            onclick="toggleNotificationSound()"
+            title="通知音のON/OFF切替"
+            class="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer"
+          >
+            <i data-lucide="volume-2" class="w-4 h-4 text-sky-200"></i>
+          </button>
+
+          <!-- 任務通知ベル＆履歴ドロップダウン -->
+          <div class="relative" id="notif-bell-wrapper">
+            <button
+              id="notif-bell-btn"
+              onclick="toggleNotifDropdown()"
+              title="任務通知履歴・ブラウザ通知設定"
+              class="relative p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer"
+            >
+              <i data-lucide="bell" class="w-4 h-4 text-sky-200"></i>
+              <span id="notif-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+            </button>
+
+            <!-- 通知ドロップダウンパネル -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50">
+              <div class="px-4 py-3 bg-[#1e3a5f] text-white flex items-center justify-between">
+                <span class="text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-sky-300"></i>
+                  <span>任務アラーム通知</span>
+                </span>
+                <button
+                  id="enable-browser-notif-btn"
+                  onclick="requestBrowserNotificationPermission()"
+                  class="text-[11px] font-semibold px-2.5 py-1 rounded bg-sky-500/30 hover:bg-sky-500/50 border border-sky-300/40 transition cursor-pointer"
+                >
+                  ブラウザ通知を許可
+                </button>
+              </div>
+              <div id="notif-history-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                <!-- JSで動的生成 -->
+              </div>
+              <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px]">
+                <span id="browser-notif-status" class="text-slate-500">通知状態: 確認中</span>
+                <button onclick="clearNotifHistory()" class="text-slate-500 hover:text-red-600 font-semibold cursor-pointer">履歴クリア</button>
+              </div>
+            </div>
+          </div>
+
           <button
             onclick="openProfileModal()"
             title="表示名を変更する"
@@ -160,7 +191,7 @@
             </div>
             <div class="text-xs leading-tight pr-1">
               <div class="flex items-center gap-1.5">
-                <span id="header-user-name" class="font-bold truncate max-w-[110px] sm:max-w-[160px]">指令官 C03</span>
+                <span id="header-user-name" class="font-bold truncate max-w-[95px] sm:max-w-[150px]">C03</span>
                 <i data-lucide="pencil" class="w-3 h-3 text-sky-300 shrink-0"></i>
               </div>
               <span id="header-user-meta" class="text-[10px] text-sky-200 block">ID: C03 / 上層部</span>
@@ -181,7 +212,7 @@
       <div class="bg-[#2e6b9e] px-4 lg:px-6 py-1.5 text-xs text-sky-50 flex items-center justify-between border-t border-white/10">
         <div class="flex items-center gap-2 truncate">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-          <span id="status-banner-text" class="truncate">Logged in as: 指令官 C03（ID: C03 / 上層部）</span>
+          <span id="status-banner-text" class="truncate">Logged in as: C03（ID: C03 / 上層部）</span>
         </div>
         <span id="current-date-display" class="text-[11px] text-sky-100 hidden sm:inline shrink-0"></span>
       </div>
@@ -817,13 +848,12 @@
 
             <!-- 何時に -->
             <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">何時に（時間）</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">何時に（開始時刻）</label>
               <input
-                type="text"
+                type="time"
                 id="assign-time"
                 required
-                placeholder="例: 09:00〜11:00"
-                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#234572]"
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#234572]"
               />
             </div>
 
@@ -950,12 +980,13 @@
   <!-- ==================== JavaScript ロジック ==================== -->
   <script>
     // ---------------------------------------------------------
-    // 1. ストレージキーと初期データ定義
+    // 1. ストレージキーと初期データ定義（本番クリーン状態）
     // ---------------------------------------------------------
-    const STORAGE_KEY_USERS = 'syndicate_portal_users_v2';
-    const STORAGE_KEY_EVENTS = 'syndicate_portal_events_v2';
-    const STORAGE_KEY_MESSAGES = 'syndicate_portal_messages_v2';
-    const STORAGE_KEY_SESSION = 'syndicate_portal_session_v2';
+    const STORAGE_KEY_USERS = 'syndicate_portal_users_prod_v1';
+    const STORAGE_KEY_EVENTS = 'syndicate_portal_events_prod_v1';
+    const STORAGE_KEY_MESSAGES = 'syndicate_portal_messages_prod_v1';
+    const STORAGE_KEY_SESSION = 'syndicate_portal_session_prod_v1';
+    const STORAGE_KEY_NOTIFIED = 'syndicate_portal_notified_prod_v1';
 
     function getTodayISO() {
       const now = new Date();
@@ -965,114 +996,14 @@
       return `${y}-${m}-${d}`;
     }
 
-    function getOffsetDateISO(offsetDays) {
-      const dt = new Date();
-      dt.setDate(dt.getDate() + offsetDays);
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, '0');
-      const d = String(dt.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    // デフォルトユーザー一覧（C03＋動作確認用の各部隊サンプルアカウント）
+    // 初期ユーザーは管理者 C03 のみ（サンプル隊員はゼロ）
     const DEFAULT_USERS = [
-      { id: 'C03', name: '指令官 C03', password: 'koiso3150', role: '上層部', isMaster: true },
-      { id: 'U01', name: '副指令・九条', password: 'upper01', role: '上層部', isMaster: false },
-      { id: 'A01', name: '剣崎 迅（レッド）', password: 'combat01', role: '戦闘部隊', isMaster: false },
-      { id: 'A02', name: '獅子堂 剛', password: 'combat02', role: '戦闘部隊', isMaster: false },
-      { id: 'S01', name: '霧島 零（シャドウ）', password: 'intel01', role: '諜報部隊', isMaster: false },
-      { id: 'T01', name: '水無瀬 湊（ギア）', password: 'tech01', role: '技術部隊', isMaster: false }
+      { id: 'C03', name: 'C03', password: 'koiso3150', role: '上層部', isMaster: true }
     ];
 
-    // デフォルトの任務イベント＆個別行動割り当てサンプル
-    const DEFAULT_EVENTS = [
-      {
-        id: 'evt-sample-1',
-        date: getTodayISO(),
-        title: '第3エリア 合同警戒・通信網点検作戦',
-        target: '全体',
-        description: '各部隊の連携テストおよび拠点周辺の警戒監視を実施する。各自割り当てられた時間・場所へ集合すること。',
-        assignments: [
-          {
-            id: 'asg-1',
-            userId: 'A01',
-            time: '10:00〜12:00',
-            location: '第3エリア・北ゲート前',
-            action: 'ゲート周辺の警備および不審車両の検問対応',
-            completed: false
-          },
-          {
-            id: 'asg-2',
-            userId: 'S01',
-            time: '13:00〜15:30',
-            location: '中央タワー・監視室B',
-            action: '周辺地域の通信傍受および偵察データの解析報告',
-            completed: false
-          },
-          {
-            id: 'asg-3',
-            userId: 'T01',
-            time: '14:00〜16:00',
-            location: '地下ラボ・第2サーバー室',
-            action: '暗号化通信リレー装置のメンテナンスと動作確認',
-            completed: true
-          }
-        ]
-      },
-      {
-        id: 'evt-sample-2',
-        date: getOffsetDateISO(2),
-        title: '夜間強襲シミュレーション訓練',
-        target: '戦闘部隊',
-        description: '戦闘部隊を中心とした実戦形式の夜間演習。',
-        assignments: [
-          {
-            id: 'asg-4',
-            userId: 'A01',
-            time: '20:00〜22:00',
-            location: '第1演習場・Cブロック',
-            action: '前衛部隊の指揮および突入ルートの確保',
-            completed: false
-          },
-          {
-            id: 'asg-5',
-            userId: 'A02',
-            time: '20:00〜22:00',
-            location: '第1演習場・高台ポイント',
-            action: '後方支援および重装備の展開',
-            completed: false
-          }
-        ]
-      }
-    ];
-
-    // デフォルトの全員連絡メッセージサンプル
-    const DEFAULT_MESSAGES = [
-      {
-        id: 'msg-1',
-        userId: 'C03',
-        category: '緊急共有',
-        text: '統合管理ポータルが稼働しました。各自、自分の表示名（コードネーム）と部隊ページの個人任務リストを確認してください。',
-        timestamp: '2026/12/10 09:00',
-        pinned: true
-      },
-      {
-        id: 'msg-2',
-        userId: 'T01',
-        category: '作戦報告',
-        text: '技術部隊より共有：暗号通信回線のテストはすべて正常にクリアしています。',
-        timestamp: '2026/12/10 10:15',
-        pinned: false
-      },
-      {
-        id: 'msg-3',
-        userId: 'A01',
-        category: '一般連絡',
-        text: '戦闘部隊、本日の北ゲート警備の割り当てを確認しました。時間通りに現地へ展開します。',
-        timestamp: '2026/12/10 10:42',
-        pinned: false
-      }
-    ];
+    // 初期予定・個別任務・トーク履歴はすべて空で開始
+    const DEFAULT_EVENTS = [];
+    const DEFAULT_MESSAGES = [];
 
     let users = [];
     let events = [];
@@ -1080,34 +1011,321 @@
     let currentUser = null;
     let currentView = 'dashboard';
     let calendarDate = new Date();
-    let activeMissionEventId = null; // モーダルで開いている任務イベントID
-    let deptTaskFilter = 'mine'; // 上層部が部隊ページを見た時のフィルタ ('mine' | 'all')
+    let activeMissionEventId = null;
+    let deptTaskFilter = 'mine';
+
+    // 通知管理用ステート
+    let notifiedRecord = {}; // { "assignId_YYYY-MM-DD_HH:MM": true }
+    let notificationHistory = [];
+    let unreadNotifCount = 0;
+    let soundEnabled = true;
+    let missionTimerId = null;
 
     function loadData() {
       try {
         const savedUsers = localStorage.getItem(STORAGE_KEY_USERS);
         users = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
         if (!users.some(u => u.id === 'C03')) {
-          users.unshift({ id: 'C03', name: '指令官 C03', password: 'koiso3150', role: '上層部', isMaster: true });
+          users.unshift({ id: 'C03', name: 'C03', password: 'koiso3150', role: '上層部', isMaster: true });
         }
-        // nameプロパティ欠損対策
         users.forEach(u => {
           if (!u.name) u.name = u.id;
         });
 
         const savedEvents = localStorage.getItem(STORAGE_KEY_EVENTS);
-        events = savedEvents ? JSON.parse(savedEvents) : JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+        events = savedEvents ? JSON.parse(savedEvents) : [];
         events.forEach(ev => {
           if (!Array.isArray(ev.assignments)) ev.assignments = [];
         });
 
         const savedMessages = localStorage.getItem(STORAGE_KEY_MESSAGES);
-        messages = savedMessages ? JSON.parse(savedMessages) : JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
+        messages = savedMessages ? JSON.parse(savedMessages) : [];
+
+        const savedNotified = localStorage.getItem(STORAGE_KEY_NOTIFIED);
+        notifiedRecord = savedNotified ? JSON.parse(savedNotified) : {};
       } catch (e) {
         console.error('Data load error:', e);
         users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-        events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
-        messages = JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
+        events = [];
+        messages = [];
+        notifiedRecord = {};
+      }
+    }
+
+    function saveUsers() {
+      localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+    }
+
+    function saveEvents() {
+      localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events));
+    }
+
+    function saveMessages() {
+      localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(messages));
+    }
+
+    function saveNotifiedRecord() {
+      localStorage.setItem(STORAGE_KEY_NOTIFIED, JSON.stringify(notifiedRecord));
+    }
+    function showToast(message, type = 'success', duration = 3500) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass =
+        type === 'error' ? 'bg-red-600' :
+        type === 'alert' ? 'bg-amber-600 border-2 border-amber-300' :
+        type === 'info' ? 'bg-slate-800' :
+        'bg-[#1e3a5f]';
+      const iconName =
+        type === 'error' ? 'alert-circle' :
+        type === 'alert' ? 'bell-ring' :
+        'check-circle-2';
+
+      toast.className = `${bgClass} text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-xl flex items-start gap-2.5 max-w-sm pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-sky-200 mt-0.5"></i>
+        <span class="leading-relaxed whitespace-pre-line">${escapeHTML(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
+    }
+
+    // ---------------------------------------------------------
+    // 2.5. 任務時刻リアルタイム通知システム（タイマー・音・ブラウザ通知）
+    // ---------------------------------------------------------
+    function playAlertChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [880, 1174.66, 1318.51]; // A5 -> D6 -> E6
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
+        });
+      } catch (e) {
+        console.warn('Audio chime skipped:', e);
+      }
+    }
+
+    window.toggleNotificationSound = function () {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      btn.innerHTML = `<i data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${soundEnabled ? 'text-sky-200' : 'text-slate-400'}"></i>`;
+      lucide.createIcons();
+      showToast(soundEnabled ? '任務アラーム音をONにしました' : '任務アラーム音をミュートにしました', 'info', 2000);
+    };
+
+    window.requestBrowserNotificationPermission = function () {
+      if (!('Notification' in window)) {
+        showToast('このブラウザはデスクトップ通知に対応していません', 'error');
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        updateBrowserNotifStatusUI();
+        if (permission === 'granted') {
+          showToast('ブラウザのデスクトップ通知が有効になりました');
+        } else {
+          showToast('ブラウザ通知が許可されませんでした（画面内通知は動作します）', 'info');
+        }
+      });
+    };
+
+    function updateBrowserNotifStatusUI() {
+      const statusEl = document.getElementById('browser-notif-status');
+      const enableBtn = document.getElementById('enable-browser-notif-btn');
+      if (!statusEl || !enableBtn) return;
+
+      if (!('Notification' in window)) {
+        statusEl.textContent = 'ブラウザ通知: 非対応';
+        enableBtn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        statusEl.textContent = 'ブラウザ通知: 有効 ✓';
+        enableBtn.textContent = '通知有効済';
+        enableBtn.classList.add('opacity-70');
+      } else if (Notification.permission === 'denied') {
+        statusEl.textContent = 'ブラウザ通知: ブロック中';
+        enableBtn.textContent = '設定から許可が必要';
+      } else {
+        statusEl.textContent = 'ブラウザ通知: 未許可';
+        enableBtn.textContent = 'ブラウザ通知を許可';
+      }
+    }
+
+    window.toggleNotifDropdown = function () {
+      const dd = document.getElementById('notif-dropdown');
+      const isHidden = dd.classList.contains('hidden');
+      if (isHidden) {
+        dd.classList.remove('hidden');
+        unreadNotifCount = 0;
+        renderNotifBadgeAndList();
+        updateBrowserNotifStatusUI();
+        lucide.createIcons();
+      } else {
+        dd.classList.add('hidden');
+      }
+    };
+
+    window.clearNotifHistory = function () {
+      notificationHistory = [];
+      unreadNotifCount = 0;
+      renderNotifBadgeAndList();
+      lucide.createIcons();
+    };
+
+    function renderNotifBadgeAndList() {
+      const badge = document.getElementById('notif-unread-badge');
+      if (badge) {
+        if (unreadNotifCount > 0) {
+          badge.textContent = unreadNotifCount > 9 ? '9+' : String(unreadNotifCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      const listEl = document.getElementById('notif-history-list');
+      if (!listEl) return;
+
+      if (notificationHistory.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-5 text-center text-xs text-slate-400">
+            現在、新しい任務時間通知はありません。<br>
+            <span class="text-[11px]">割り当てられた任務の開始時刻になると自動通知されます。</span>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = notificationHistory.map(item => `
+        <div
+          onclick="openMissionDetailModal('${escapeHTML(item.eventId)}'); document.getElementById('notif-dropdown').classList.add('hidden');"
+          class="p-3.5 hover:bg-sky-50 cursor-pointer transition space-y-1"
+        >
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-amber-700 flex items-center gap-1">
+              <i data-lucide="clock" class="w-3 h-3"></i>
+              <span>任務時刻到達 (${escapeHTML(item.time)})</span>
+            </span>
+            <span class="font-mono text-slate-400">${escapeHTML(item.firedAt)}</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">${escapeHTML(item.action)}</div>
+          <div class="text-[11px] text-slate-500">📍 ${escapeHTML(item.location)} / ${escapeHTML(item.eventTitle)}</div>
+        </div>
+      `).join('');
+    }
+
+    function extractStartHHMM(timeStr) {
+      if (!timeStr) return null;
+      const match = String(timeStr).match(/(\d{1,2}):(\d{2})/);
+      if (!match) return null;
+      const hh = match[1].padStart(2, '0');
+      const mm = match[2];
+      return `${hh}:${mm}`;
+    }
+
+    function checkScheduledMissions() {
+      if (!currentUser) return;
+
+      const now = new Date();
+      const todayStr = getTodayISO();
+      const nowHH = String(now.getHours()).padStart(2, '0');
+      const nowMM = String(now.getMinutes()).padStart(2, '0');
+      const currentHHMM = `${nowHH}:${nowMM}`;
+
+      let triggeredAny = false;
+
+      events.forEach(ev => {
+        if (ev.date !== todayStr) return;
+
+        (ev.assignments || []).forEach(asg => {
+          // ログイン中ユーザー宛てかつ未完了の任務のみ対象
+          if (asg.userId !== currentUser.id || asg.completed) return;
+
+          const startHHMM = extractStartHHMM(asg.time);
+          if (!startHHMM) return;
+
+          // 現在時刻（時:分）が任務の開始時刻と一致したら通知
+          if (startHHMM === currentHHMM) {
+            const dedupeKey = `${asg.id}_${todayStr}_${startHHMM}`;
+            if (notifiedRecord[dedupeKey]) return;
+
+            notifiedRecord[dedupeKey] = true;
+            saveNotifiedRecord();
+            triggeredAny = true;
+
+            // 1. 画面内アラートトースト
+            showToast(
+              `【任務時間です】${startHHMM}\n場所: ${asg.location}\n内容: ${asg.action}`,
+              'alert',
+              10000
+            );
+
+            // 2. 通知履歴＆未読バッジ更新
+            notificationHistory.unshift({
+              eventId: ev.id,
+              eventTitle: ev.title,
+              time: startHHMM,
+              location: asg.location,
+              action: asg.action,
+              firedAt: currentHHMM
+            });
+            unreadNotifCount += 1;
+
+            // 3. ブラウザデスクトップ通知
+            if ('Notification' in window && Notification.permission === 'granted') {
+              try {
+                const notif = new Notification(`【任務開始】${startHHMM} - ${ev.title}`, {
+                  body: `場所: ${asg.location}\n内容: ${asg.action}`
+                });
+                notif.onclick = () => {
+                  window.focus();
+                  openMissionDetailModal(ev.id);
+                };
+              } catch (err) {
+                console.warn('Browser notification error:', err);
+              }
+            }
+          }
+        });
+      });
+
+      if (triggeredAny) {
+        playAlertChime();
+        renderNotifBadgeAndList();
+        lucide.createIcons();
+      }
+    }
+
+    function startMissionNotificationWatcher() {
+      stopMissionNotificationWatcher();
+      checkScheduledMissions();
+      missionTimerId = setInterval(checkScheduledMissions, 10000); // 10秒ごとに時刻チェック
+    }
+
+    function stopMissionNotificationWatcher() {
+      if (missionTimerId) {
+        clearInterval(missionTimerId);
+        missionTimerId = null;
       }
     }
 
@@ -1124,116 +1342,8 @@
     }
 
     // ---------------------------------------------------------
-    // 2. ユーティリティ関数
+    // 3. 認証処理（ログイン画面にID候補は表示しない）
     // ---------------------------------------------------------
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const bgClass = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-slate-800' : 'bg-[#1e3a5f]';
-      toast.className = `${bgClass} text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
-      toast.innerHTML = `
-        <i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 text-sky-300"></i>
-        <span>${escapeHTML(message)}</span>
-      `;
-      container.appendChild(toast);
-      lucide.createIcons();
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3000);
-    }
-
-    function getUserById(userId) {
-      return users.find(u => u.id === userId) || { id: userId, name: `不明(${userId})`, role: '未所属' };
-    }
-
-    function isMasterAdmin(user) {
-      return user && user.id === 'C03';
-    }
-
-    function isUpperManagement(user) {
-      return user && (user.role === '上層部' || user.id === 'C03');
-    }
-
-    function canAccessDepartment(user, deptName) {
-      if (!user) return false;
-      if (isUpperManagement(user)) return true;
-      return user.role === deptName;
-    }
-
-    function getRoleBadgeClass(role) {
-      switch (role) {
-        case '戦闘部隊': return 'bg-rose-100 text-rose-800 border-rose-200';
-        case '諜報部隊': return 'bg-indigo-100 text-indigo-800 border-indigo-200';
-        case '技術部隊': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-        case '上層部': return 'bg-amber-100 text-amber-800 border-amber-200';
-        default: return 'bg-slate-200 text-slate-800 border-slate-300';
-      }
-    }
-
-    function getTargetDotClass(target) {
-      switch (target) {
-        case '戦闘部隊': return 'bg-rose-500 text-white';
-        case '諜報部隊': return 'bg-indigo-500 text-white';
-        case '技術部隊': return 'bg-emerald-500 text-white';
-        case '上層部': return 'bg-amber-500 text-white';
-        default: return 'bg-[#234572] text-white';
-      }
-    }
-
-    function formatNowTimestamp() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      return `${y}/${m}/${d} ${hh}:${mm}`;
-    }
-
-    // ---------------------------------------------------------
-    // 3. ログイン画面ヒント＆認証処理
-    // ---------------------------------------------------------
-    function renderLoginHints() {
-      const container = document.getElementById('login-hint-list');
-      if (!container) return;
-      container.innerHTML = users.map(u => `
-        <div class="flex items-center justify-between py-1 border-b border-slate-200/70 last:border-0">
-          <div>
-            <span class="font-bold text-slate-700">${escapeHTML(u.name)}</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded border ${getRoleBadgeClass(u.role)} ml-1">${escapeHTML(u.role)}</span>
-          </div>
-          <button
-            type="button"
-            onclick="fillLoginCredentials('${escapeHTML(u.id)}', '${escapeHTML(u.password)}')"
-            class="font-mono text-[10px] bg-white hover:bg-sky-50 text-[#234572] border border-slate-300 px-2 py-0.5 rounded cursor-pointer"
-            title="クリックで入力欄にセット"
-          >
-            ID: ${escapeHTML(u.id)} / PW: ${escapeHTML(u.password)}
-          </button>
-        </div>
-      `).join('');
-    }
-
-    window.fillLoginCredentials = function (id, pw) {
-      document.getElementById('login-id').value = id;
-      document.getElementById('login-password').value = pw;
-    };
-
     document.getElementById('toggle-login-pw').addEventListener('click', function () {
       const pwInput = document.getElementById('login-password');
       const isPassword = pwInput.type === 'password';
@@ -1262,10 +1372,13 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', function () {
+      stopMissionNotificationWatcher();
       currentUser = null;
+      notificationHistory = [];
+      unreadNotifCount = 0;
       sessionStorage.removeItem(STORAGE_KEY_SESSION);
       document.getElementById('login-form').reset();
-      renderLoginHints();
+      document.getElementById('notif-dropdown').classList.add('hidden');
       document.getElementById('app-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       lucide.createIcons();
@@ -1330,6 +1443,14 @@
 
       // 上層部はデフォルトで部隊全員一覧を見やすいように設定
       deptTaskFilter = isUpperManagement(currentUser) ? 'all' : 'mine';
+
+      // 通知機能初期化＆監視タイマー開始
+      renderNotifBadgeAndList();
+      updateBrowserNotifStatusUI();
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(() => updateBrowserNotifStatusUI()).catch(() => {});
+      }
+      startMissionNotificationWatcher();
 
       navigateTo('dashboard');
     }
@@ -1732,16 +1853,21 @@
 
     window.resetAllData = function () {
       users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-      events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
-      messages = JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
+      events = [];
+      messages = [];
+      notifiedRecord = {};
+      notificationHistory = [];
+      unreadNotifCount = 0;
       saveUsers();
       saveEvents();
       saveMessages();
+      saveNotifiedRecord();
       currentUser = users.find(u => u.id === 'C03');
       refreshUserUIHeaders();
+      renderNotifBadgeAndList();
       renderMaintenance();
       lucide.createIcons();
-      showToast('全データを初期サンプル状態に戻しました', 'info');
+      showToast('全データを初期状態（C03のみ・履歴空）にリセットしました', 'info');
     };
 
     // ---------------------------------------------------------
@@ -2266,6 +2392,7 @@
       resetAssignmentForm();
       renderMissionDetailContent(activeMissionEventId);
       renderCalendarView();
+      checkScheduledMissions(); // 登録時刻が現在時刻と一致していれば即チェック
       lucide.createIcons();
     });
 
@@ -2477,9 +2604,16 @@
     // ---------------------------------------------------------
     // 13. 初期化実行
     // ---------------------------------------------------------
+    document.addEventListener('click', function (e) {
+      const wrapper = document.getElementById('notif-bell-wrapper');
+      const dropdown = document.getElementById('notif-dropdown');
+      if (wrapper && dropdown && !wrapper.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
-      renderLoginHints();
       lucide.createIcons();
 
       // セッション復帰確認
