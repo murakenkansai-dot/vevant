@@ -2,7 +2,7 @@
 <html lang="ja" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>SYNDICATE OPERATIONS | 統合組織管理ポータル</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,6 +17,7 @@
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       background-color: #090d16;
       color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -37,18 +38,18 @@
 <body class="bg-slate-950 text-slate-200 antialiased min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
   <!-- ==================== 通知トースト ==================== -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== 1. ログイン画面 ==================== -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-[#0d192b] to-slate-950 p-4 relative">
     <!-- 右上：Firebase Realtime Database 接続ステータス＆設定ボタン -->
-    <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
+    <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-40 flex items-center gap-2">
       <button
         type="button"
         id="open-fb-login-btn"
-        class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-md flex items-center gap-2 transition cursor-pointer"
+        class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-md flex items-center gap-2 transition cursor-pointer"
       >
-        <span id="login-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="login-sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
         <span id="login-sync-label">Realtime Database 接続中...</span>
         <i data-lucide="cloud-cog" class="w-4 h-4 text-sky-400"></i>
       </button>
@@ -56,7 +57,7 @@
 
     <div class="w-full max-w-md bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
       <!-- ヘッダー帯 -->
-      <div class="bg-gradient-to-r from-slate-900 via-[#132644] to-slate-900 px-8 py-8 text-white text-center relative overflow-hidden border-b border-slate-800">
+      <div class="bg-gradient-to-r from-slate-900 via-[#132644] to-slate-900 px-6 py-7 sm:px-8 sm:py-8 text-white text-center relative overflow-hidden border-b border-slate-800">
         <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 16px 16px;"></div>
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-400/30 mb-3 shadow-inner">
           <i data-lucide="shield" class="w-8 h-8 text-sky-400"></i>
@@ -66,7 +67,7 @@
       </div>
 
       <!-- ログインフォーム -->
-      <form id="login-form" novalidate class="p-7 space-y-4">
+      <form id="login-form" novalidate class="p-6 sm:p-7 space-y-4">
         <div>
           <label for="login-id" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
             ログイン ID
@@ -81,7 +82,7 @@
               required
               autocomplete="username"
               placeholder="IDを入力"
-              class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
+              class="w-full min-h-[46px] pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
             />
           </div>
         </div>
@@ -100,15 +101,15 @@
               required
               autocomplete="current-password"
               placeholder="パスワードを入力"
-              class="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
+              class="w-full min-h-[46px] pl-10 pr-11 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
             />
-            <button type="button" id="toggle-login-pw" aria-label="パスワード表示切替" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer">
+            <button type="button" id="toggle-login-pw" aria-label="パスワード表示切替" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
-        <div id="login-error" class="hidden bg-red-950/70 border border-red-500/50 text-red-300 p-3 rounded-xl text-xs font-medium flex items-center gap-2">
+        <div id="login-error" class="hidden bg-red-950/70 border border-red-500/50 text-red-300 p-3.5 rounded-xl text-xs font-medium flex items-center gap-2">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-red-400"></i>
           <span>IDまたはパスワードが正しくありません。</span>
         </div>
@@ -116,7 +117,7 @@
         <button
           type="submit"
           id="login-submit-btn"
-          class="w-full py-3 px-4 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl shadow-lg shadow-sky-950/50 transition flex items-center justify-center gap-2 text-sm cursor-pointer"
+          class="w-full min-h-[48px] py-3 px-4 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold rounded-xl shadow-lg shadow-sky-950/50 transition flex items-center justify-center gap-2 text-sm cursor-pointer"
         >
           <i data-lucide="log-in" class="w-4 h-4"></i>
           <span>システムへログイン</span>
@@ -130,35 +131,35 @@
 
     <!-- トップナビゲーションバー -->
     <header class="bg-slate-900/95 backdrop-blur-md text-slate-100 border-b border-slate-800 z-30 sticky top-0">
-      <div class="flex items-center justify-between px-4 lg:px-6 h-16">
+      <div class="flex items-center justify-between px-3 sm:px-4 lg:px-6 h-16">
         <!-- 左側：ハンバーガー（モバイル）＆ロゴ -->
-        <div class="flex items-center gap-3">
-          <button type="button" id="mobile-menu-btn" aria-label="メニューを開く" class="lg:hidden p-2 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <button type="button" id="mobile-menu-btn" aria-label="メニューを開く" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
-          <div id="brand-home-btn" class="flex items-center gap-2.5 cursor-pointer">
-            <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-center">
+          <div id="brand-home-btn" class="flex items-center gap-2 cursor-pointer">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-center shrink-0">
               <i data-lucide="shield" class="w-5 h-5 text-sky-400"></i>
             </div>
             <div>
-              <span class="font-bold tracking-wider text-base block leading-tight text-white">SYNDICATE</span>
+              <span class="font-bold tracking-wider text-sm sm:text-base block leading-tight text-white">SYNDICATE</span>
               <span class="text-[10px] tracking-widest text-sky-400 block leading-tight">OPERATIONS</span>
             </div>
           </div>
         </div>
 
         <!-- 右側：クラウド同期ステータス・サウンド・通知ベル・ユーザー情報・ログアウト -->
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
           <!-- Firebase Realtime Database 設定ボタン -->
           <button
             type="button"
             id="open-fb-header-btn"
             title="Firebase Realtime Database 設定"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+            class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
           >
             <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
             <span id="header-sync-text" class="hidden md:inline text-slate-200">Realtime Database 接続中...</span>
-            <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+            <i data-lucide="cloud" class="w-4 h-4 text-sky-400 shrink-0"></i>
           </button>
 
           <!-- サウンドON/OFF切替 -->
@@ -166,7 +167,7 @@
             type="button"
             id="sound-toggle-btn"
             title="通知音のON/OFF切替"
-            class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
+            class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
           >
             <i data-lucide="volume-2" class="w-4 h-4 text-sky-400"></i>
           </button>
@@ -177,14 +178,14 @@
               type="button"
               id="notif-bell-btn"
               title="任務通知履歴・ブラウザ通知設定"
-              class="relative p-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
+              class="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
             >
               <i data-lucide="bell" class="w-4 h-4 text-sky-400"></i>
               <span id="notif-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
             </button>
 
             <!-- 通知ドロップダウンパネル -->
-            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-slate-900 text-slate-200 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden z-50">
+            <div id="notif-dropdown" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 mt-2 sm:w-96 bg-slate-900 text-slate-200 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden z-50">
               <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
                 <span class="text-xs font-bold flex items-center gap-1.5 text-slate-100">
                   <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-sky-400"></i>
@@ -193,15 +194,15 @@
                 <button
                   type="button"
                   id="enable-browser-notif-btn"
-                  class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition cursor-pointer"
+                  class="min-h-[32px] text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition cursor-pointer"
                 >
                   ブラウザ通知を許可
                 </button>
               </div>
               <div id="notif-history-list" class="max-h-72 overflow-y-auto divide-y divide-slate-800"></div>
-              <div class="px-4 py-2 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-[11px]">
+              <div class="px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-[11px]">
                 <span id="browser-notif-status" class="text-slate-400">通知状態: 確認中</span>
-                <button type="button" id="clear-notif-history-btn" class="text-slate-400 hover:text-rose-400 font-semibold cursor-pointer">履歴クリア</button>
+                <button type="button" id="clear-notif-history-btn" class="text-slate-400 hover:text-rose-400 font-semibold py-1 cursor-pointer">履歴クリア</button>
               </div>
             </div>
           </div>
@@ -211,33 +212,33 @@
             type="button"
             id="open-profile-header-btn"
             title="表示名を変更する"
-            class="flex items-center gap-2.5 bg-slate-800/90 hover:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 transition cursor-pointer text-left"
+            class="min-h-[40px] flex items-center gap-2 bg-slate-800/90 hover:bg-slate-800 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-700 transition cursor-pointer text-left"
           >
             <div class="w-7 h-7 rounded-full bg-sky-500/20 flex items-center justify-center text-xs font-bold text-sky-300 border border-sky-400/30 shrink-0">
               <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
             </div>
-            <div class="text-xs leading-tight pr-1">
-              <div class="flex items-center gap-1.5">
-                <span id="header-user-name" class="font-bold text-slate-100 truncate max-w-[90px] sm:max-w-[140px]">C03</span>
+            <div class="text-xs leading-tight pr-0.5">
+              <div class="flex items-center gap-1">
+                <span id="header-user-name" class="font-bold text-slate-100 truncate max-w-[72px] sm:max-w-[140px]">C03</span>
                 <i data-lucide="pencil" class="w-3 h-3 text-sky-400 shrink-0"></i>
               </div>
-              <span id="header-user-meta" class="text-[10px] text-slate-400 block">ID: C03 / 技術部隊</span>
+              <span id="header-user-meta" class="text-[10px] text-slate-400 hidden sm:block">ID: C03 / 技術部隊</span>
             </div>
           </button>
 
           <button
             type="button"
             id="logout-btn"
-            class="px-3 py-1.5 bg-slate-800 hover:bg-rose-600/80 border border-slate-700 hover:border-rose-500 rounded-xl text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer shrink-0"
+            class="min-h-[40px] px-2.5 sm:px-3 py-1.5 bg-slate-800 hover:bg-rose-600/80 border border-slate-700 hover:border-rose-500 rounded-xl text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <i data-lucide="log-out" class="w-4 h-4"></i>
             <span class="hidden sm:inline">ログアウト</span>
           </button>
         </div>
       </div>
 
       <!-- サブステータスバー -->
-      <div class="bg-slate-950/90 px-4 lg:px-6 py-1.5 text-xs text-slate-300 flex items-center justify-between border-t border-slate-800/80">
+      <div class="bg-slate-950/90 px-3 sm:px-4 lg:px-6 py-1.5 text-xs text-slate-300 flex items-center justify-between border-t border-slate-800/80">
         <div class="flex items-center gap-2 truncate">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
           <span id="status-banner-text" class="truncate">Logged in as: C03（ID: C03 / 技術部隊・全権限）</span>
@@ -253,19 +254,19 @@
       <div id="sidebar-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-20 hidden lg:hidden"></div>
 
       <!-- サイドバーナビゲーション -->
-      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-slate-900 border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col pt-16 lg:pt-0">
-        <div class="p-4 flex-1 overflow-y-auto space-y-1">
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-72 lg:w-64 bg-slate-900 border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col pt-16 lg:pt-0">
+        <div class="p-4 flex-1 overflow-y-auto space-y-1.5">
           <div class="px-3 py-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             メインメニュー
           </div>
 
-          <button type="button" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+          <button type="button" data-nav="dashboard" class="nav-item w-full min-h-[46px] flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
             <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
             <span>ダッシュボード</span>
           </button>
 
           <!-- C03専用：メンテナンス -->
-          <button type="button" id="nav-maintenance" data-nav="maintenance" class="nav-item hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+          <button type="button" id="nav-maintenance" data-nav="maintenance" class="nav-item hidden w-full min-h-[46px] flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
             <span class="flex items-center gap-3">
               <i data-lucide="settings" class="w-4 h-4 shrink-0 text-amber-400"></i>
               <span>メンテナンス</span>
@@ -273,17 +274,17 @@
             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">ADMIN</span>
           </button>
 
-          <button type="button" data-nav="calendar" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+          <button type="button" data-nav="calendar" class="nav-item w-full min-h-[46px] flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
             <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
             <span>任務・業務カレンダー</span>
           </button>
 
-          <button type="button" data-nav="comms" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+          <button type="button" data-nav="comms" class="nav-item w-full min-h-[46px] flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
             <span class="flex items-center gap-3">
               <i data-lucide="message-square" class="w-4 h-4 text-sky-400 shrink-0"></i>
               <span>全員連絡（チャット）</span>
             </span>
-            <span id="comms-count-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">0</span>
+            <span id="comms-count-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">0</span>
           </button>
 
           <!-- 部署ページグループ -->
@@ -292,8 +293,8 @@
             <span id="dept-access-badge" class="text-[10px] font-normal text-slate-400"></span>
           </div>
 
-          <div id="dept-nav-list" class="space-y-1">
-            <button type="button" id="nav-combat" data-nav="combat" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+          <div id="dept-nav-list" class="space-y-1.5">
+            <button type="button" id="nav-combat" data-nav="combat" class="nav-item w-full min-h-[46px] flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
               <span class="flex items-center gap-3">
                 <i data-lucide="swords" class="w-4 h-4 text-rose-400 shrink-0"></i>
                 <span>戦闘部隊</span>
@@ -301,7 +302,7 @@
               <span class="lock-icon hidden text-slate-500"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
             </button>
 
-            <button type="button" id="nav-intel" data-nav="intel" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+            <button type="button" id="nav-intel" data-nav="intel" class="nav-item w-full min-h-[46px] flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
               <span class="flex items-center gap-3">
                 <i data-lucide="eye" class="w-4 h-4 text-indigo-400 shrink-0"></i>
                 <span>情報部隊</span>
@@ -309,7 +310,7 @@
               <span class="lock-icon hidden text-slate-500"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
             </button>
 
-            <button type="button" id="nav-tech" data-nav="tech" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+            <button type="button" id="nav-tech" data-nav="tech" class="nav-item w-full min-h-[46px] flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
               <span class="flex items-center gap-3">
                 <i data-lucide="cpu" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                 <span>技術部隊</span>
@@ -317,7 +318,7 @@
               <span class="lock-icon hidden text-slate-500"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
             </button>
 
-            <button type="button" id="nav-senior" data-nav="senior" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
+            <button type="button" id="nav-senior" data-nav="senior" class="nav-item w-full min-h-[46px] flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
               <span class="flex items-center gap-3">
                 <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
                 <span>上層部</span>
@@ -336,7 +337,7 @@
           <button
             type="button"
             id="open-profile-sidebar-btn"
-            class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer"
+            class="w-full min-h-[44px] py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <i data-lucide="user-pen" class="w-3.5 h-3.5 text-sky-400"></i>
             <span>表示名（コードネーム）変更</span>
@@ -345,77 +346,77 @@
       </aside>
 
       <!-- 右側メインビューコンテナ -->
-      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+      <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
 
         <!-- ==================== VIEW 1: ダッシュボード ==================== -->
-        <section id="view-dashboard" class="view-section space-y-6">
-          <div class="bg-gradient-to-r from-slate-900 via-[#122645] to-slate-900 rounded-2xl p-6 text-white border border-slate-800 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section id="view-dashboard" class="view-section space-y-5 sm:space-y-6">
+          <div class="bg-gradient-to-r from-slate-900 via-[#122645] to-slate-900 rounded-2xl p-5 sm:p-6 text-white border border-slate-800 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 id="welcome-heading" class="text-xl sm:text-2xl font-bold text-slate-100">ようこそ、C03</h2>
-              <p id="welcome-subtext" class="text-sky-300/80 text-sm mt-1">ログインID: C03 / 所属: 技術部隊</p>
+              <p id="welcome-subtext" class="text-sky-300/80 text-xs sm:text-sm mt-1">ログインID: C03 / 所属: 技術部隊</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="dash-profile-btn" class="px-3.5 py-2 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+              <button type="button" id="dash-profile-btn" class="min-h-[44px] px-3.5 py-2.5 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="user-pen" class="w-4 h-4 text-sky-400"></i>
                 <span>名前を変更</span>
               </button>
-              <button type="button" id="dash-comms-btn" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 rounded-xl text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <button type="button" id="dash-comms-btn" class="min-h-[44px] px-3.5 py-2.5 bg-sky-600 hover:bg-sky-500 rounded-xl text-xs font-semibold text-white transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
                 <i data-lucide="message-square" class="w-4 h-4"></i>
                 <span>全員連絡へ</span>
               </button>
             </div>
           </div>
 
-          <!-- 自分への個人任務サマリー -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-5">
+          <!-- 自分への個人任務サマリー（任務名見出し＋個人の動き時系列） -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-4 sm:p-5">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-slate-100 flex items-center gap-2">
+              <h3 class="font-bold text-slate-100 text-sm sm:text-base flex items-center gap-2">
                 <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-400"></i>
-                <span>あなた宛ての個人任務リスト</span>
+                <span>任務・個人の動き一覧</span>
               </h3>
               <span id="dashboard-my-task-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0 件</span>
             </div>
-            <div id="dashboard-my-tasks" class="space-y-2"></div>
+            <div id="dashboard-my-tasks" class="space-y-3"></div>
           </div>
 
           <!-- アクセス可能な部署カード一覧 -->
           <div>
             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">所属・閲覧可能部署ページ</h3>
-            <div id="dashboard-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+            <div id="dashboard-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4"></div>
           </div>
 
           <!-- 直近の予定プレビュー -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-5">
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-4 sm:p-5">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-slate-100 flex items-center gap-2">
+              <h3 class="font-bold text-slate-100 text-sm sm:text-base flex items-center gap-2">
                 <i data-lucide="calendar-clock" class="w-5 h-5 text-sky-400"></i>
                 <span>直近のスケジュール・任務日</span>
               </h3>
-              <button type="button" id="dash-calendar-link" class="text-xs font-semibold text-sky-400 hover:underline cursor-pointer">
+              <button type="button" id="dash-calendar-link" class="min-h-[38px] px-2.5 text-xs font-semibold text-sky-400 hover:underline cursor-pointer">
                 カレンダーを開く →
               </button>
             </div>
-            <div id="dashboard-upcoming-events" class="divide-y divide-slate-800"></div>
+            <div id="dashboard-upcoming-events" class="space-y-3"></div>
           </div>
         </section>
 
         <!-- ==================== VIEW 2: メンテナンス（C03専用） ==================== -->
-        <section id="view-maintenance" class="view-section hidden space-y-6">
+        <section id="view-maintenance" class="view-section hidden space-y-5 sm:space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1">
                 <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
                 <span>管理者専用エリア (ID: C03 / 技術部隊)</span>
               </div>
-              <h2 class="text-2xl font-bold text-slate-100">システムメンテナンス・アカウント管理</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-100">システムメンテナンス・アカウント管理</h2>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" id="open-fb-maint-btn" class="px-3.5 py-2 bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="cloud-cog" class="w-3.5 h-3.5"></i>
+              <button type="button" id="open-fb-maint-btn" class="min-h-[42px] px-3.5 py-2 bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="cloud-cog" class="w-4 h-4"></i>
                 <span>Firebase Realtime Database 設定</span>
               </button>
-              <button type="button" id="reset-local-data-btn" class="px-3.5 py-2 bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <button type="button" id="reset-local-data-btn" class="min-h-[42px] px-3.5 py-2 bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                 <span>ローカルデータをリセット</span>
               </button>
             </div>
@@ -423,7 +424,7 @@
 
           <!-- ユーザー管理メインカード -->
           <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between">
+            <div class="px-5 sm:px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between">
               <h3 class="font-bold text-slate-100 text-sm uppercase tracking-wider flex items-center gap-2">
                 <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
                 <span>アカウント・名前・部署権限管理</span>
@@ -431,9 +432,9 @@
               <span id="user-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">1 名</span>
             </div>
 
-            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
               <!-- 左カラム：新規アカウント追加フォーム (4cols) -->
-              <div class="lg:col-span-4 bg-slate-950/70 p-5 rounded-2xl border border-slate-800 h-fit">
+              <div class="lg:col-span-4 bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-800 h-fit">
                 <h4 class="font-bold text-slate-100 text-sm mb-4 flex items-center gap-2">
                   <i data-lucide="user-plus" class="w-4 h-4 text-sky-400"></i>
                   <span>新規アカウント登録</span>
@@ -446,7 +447,7 @@
                       id="new-user-id"
                       required
                       placeholder="例: B05"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full min-h-[44px] px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
@@ -456,7 +457,7 @@
                       id="new-user-name"
                       required
                       placeholder="例: ハヤブサ"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full min-h-[44px] px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
@@ -466,14 +467,14 @@
                       id="new-user-pw"
                       required
                       placeholder="ログイン用パスワード"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full min-h-[44px] px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
                     <label class="block text-xs font-bold text-slate-400 mb-1">所属部署 / 役職</label>
                     <select
                       id="new-user-role"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full min-h-[44px] px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
                     >
                       <option value="戦闘部隊">戦闘部隊</option>
                       <option value="情報部隊">情報部隊</option>
@@ -483,7 +484,7 @@
                   </div>
                   <button
                     type="submit"
-                    class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                    class="w-full min-h-[46px] py-2.5 px-4 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
                   >
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>アカウントを追加</span>
@@ -497,11 +498,11 @@
                   <table class="w-full text-left border-collapse">
                     <thead>
                       <tr class="bg-slate-950/80 border-b border-slate-800 text-xs font-bold text-slate-400 uppercase">
-                        <th class="py-3 px-4">ログインID</th>
-                        <th class="py-3 px-4">表示名（編集可）</th>
-                        <th class="py-3 px-4">パスワード（編集可）</th>
-                        <th class="py-3 px-4">所属 / 権限</th>
-                        <th class="py-3 px-4 text-right">操作</th>
+                        <th class="py-3 px-3.5">ログインID</th>
+                        <th class="py-3 px-3.5">表示名（編集可）</th>
+                        <th class="py-3 px-3.5">パスワード（編集可）</th>
+                        <th class="py-3 px-3.5">所属 / 権限</th>
+                        <th class="py-3 px-3.5 text-right">操作</th>
                       </tr>
                     </thead>
                     <tbody id="user-table-body" class="divide-y divide-slate-800 text-sm"></tbody>
@@ -523,13 +524,13 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: 部署ページ（個人任務リスト＆部隊情報） ==================== -->
-        <section id="view-department" class="view-section hidden space-y-6">
+        <!-- ==================== VIEW 3: 部署ページ（任務見出し＋個人の動き時系列＆部隊情報） ==================== -->
+        <section id="view-department" class="view-section hidden space-y-5 sm:space-y-6">
           <!-- 部署ヘッダーバナー -->
-          <div id="dept-banner" class="rounded-2xl p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden">
+          <div id="dept-banner" class="rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden">
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div id="dept-icon-box" class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0"></div>
+              <div class="flex items-center gap-3.5 sm:gap-4">
+                <div id="dept-icon-box" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0"></div>
                 <div>
                   <div class="flex items-center gap-2">
                     <span id="dept-code" class="text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-black/40">UNIT-01</span>
@@ -539,23 +540,23 @@
                 </div>
               </div>
               <div class="flex flex-col sm:items-end gap-1.5 text-xs">
-                <div class="bg-black/40 px-3 py-1.5 rounded-xl border border-white/15">
+                <div class="bg-black/40 px-3 py-1.5 rounded-xl border border-white/15 w-fit">
                   閲覧者: <strong id="dept-viewer-name">-</strong>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 個人任務リストセクション -->
+          <!-- 任務＆個人の動きセクション -->
           <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="px-4 sm:px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="dept-task-section-title" class="font-bold text-slate-100 flex items-center gap-2">
+                <h3 id="dept-task-section-title" class="font-bold text-slate-100 text-sm sm:text-base flex items-center gap-2">
                   <i data-lucide="list-checks" class="w-5 h-5 text-sky-400"></i>
-                  <span>個人任務リスト（割り当てられた行動指示）</span>
+                  <span>任務別・個人の動きタイムライン</span>
                 </h3>
                 <p id="dept-task-section-sub" class="text-xs text-slate-400 mt-0.5">
-                  カレンダーの任務日からあなた宛てに配信された行動予定のみ表示されます。
+                  任務名を見出しにして、個人の動きが時系列順に表示されます。
                 </p>
               </div>
 
@@ -564,27 +565,27 @@
                 <button
                   type="button"
                   id="tab-dept-mine"
-                  class="px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer"
+                  class="min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer"
                 >
-                  自分宛てのみ
+                  自分関係のみ
                 </button>
                 <button
                   type="button"
                   id="tab-dept-all"
-                  class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer"
+                  class="min-h-[38px] px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer"
                 >
                   全部署・全隊員一覧
                 </button>
               </div>
             </div>
 
-            <div class="p-6">
-              <div id="dept-task-list" class="space-y-3"></div>
+            <div class="p-4 sm:p-6">
+              <div id="dept-task-list" class="space-y-4"></div>
             </div>
           </div>
 
           <!-- 部隊所属メンバー一覧 -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-6">
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-4 sm:p-6">
             <h3 class="font-bold text-slate-100 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
               <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
               <span>この部署の所属メンバー</span>
@@ -594,31 +595,31 @@
         </section>
 
         <!-- ==================== VIEW 4: 任務・業務カレンダー ==================== -->
-        <section id="view-calendar" class="view-section hidden space-y-6">
+        <section id="view-calendar" class="view-section hidden space-y-5 sm:space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-2xl font-bold text-slate-100">任務・業務カレンダー</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-100">任務・業務カレンダー</h2>
               <p class="text-xs text-slate-400 mt-0.5">
-                日付をクリックして予定・任務日を作成し、対象部署や担当者へ個人任務を配信できます。
+                「任務自体」と「個人の動き」を分けて登録し、任務名を見出しに時系列で確認できます。
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" id="prev-month-btn" class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl transition cursor-pointer" title="前月">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <button type="button" id="prev-month-btn" class="min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl transition cursor-pointer" title="前月">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
               </button>
-              <span id="cal-month-label" class="px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-sm font-bold text-slate-100 min-w-[130px] text-center"></span>
-              <button type="button" id="next-month-btn" class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl transition cursor-pointer" title="翌月">
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              <span id="cal-month-label" class="min-h-[44px] flex items-center justify-center px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-sm font-bold text-slate-100 min-w-[125px] text-center"></span>
+              <button type="button" id="next-month-btn" class="min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl transition cursor-pointer" title="翌月">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
               </button>
-              <button type="button" id="today-month-btn" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-sky-400 transition cursor-pointer">
+              <button type="button" id="today-month-btn" class="min-h-[44px] px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-xs font-semibold text-sky-400 transition cursor-pointer">
                 今月
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
             <!-- カレンダーグリッド (8cols) -->
-            <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-sm">
+            <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-800 p-3 sm:p-5 shadow-sm">
               <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-400 pb-2 border-b border-slate-800 mb-2">
                 <div class="text-rose-400">日</div>
                 <div>月</div>
@@ -628,57 +629,67 @@
                 <div>金</div>
                 <div class="text-sky-400">土</div>
               </div>
-              <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+              <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
             </div>
 
             <!-- 選択日の予定・任務パネル (4cols) -->
-            <div class="lg:col-span-4 bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-sm h-fit space-y-4">
-              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="lg:col-span-4 bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-sm h-fit space-y-4">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
                   <div class="text-[11px] font-bold text-sky-400 uppercase tracking-wider">選択中の日付</div>
                   <h3 id="selected-date-label" class="text-base font-bold text-slate-100 mt-0.5">-</h3>
                 </div>
-                <button
-                  type="button"
-                  id="open-event-modal-btn"
-                  class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
-                >
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>予定・任務追加</span>
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    id="open-mission-modal-btn"
+                    class="min-h-[42px] px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                  >
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                    <span>任務登録</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="open-action-modal-btn"
+                    class="min-h-[42px] px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                  >
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span>個人の動き</span>
+                  </button>
+                </div>
               </div>
-              <div id="selected-date-events" class="space-y-2.5"></div>
+              <div id="selected-date-events" class="space-y-3"></div>
             </div>
           </div>
         </section>
 
         <!-- ==================== VIEW 5: 全員連絡（チャット） ==================== -->
         <section id="view-comms" class="view-section hidden space-y-4">
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col h-[calc(100vh-14rem)] min-h-[480px]">
-            <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col h-[calc(100vh-12.5rem)] sm:h-[calc(100vh-14rem)] min-h-[460px]">
+            <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
               <div>
-                <h2 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
                   <i data-lucide="message-square" class="w-5 h-5 text-sky-400"></i>
                   <span>全員連絡（リアルタイム通信）</span>
                 </h2>
                 <p class="text-xs text-slate-400 mt-0.5">全所属メンバー・管理者とリアルタイムで連絡を共有できます。</p>
               </div>
-              <span id="comms-total-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 件</span>
+              <span id="comms-total-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">0 件</span>
             </div>
 
-            <div id="chat-messages-list" class="flex-1 p-5 overflow-y-auto space-y-3 bg-slate-950/40"></div>
+            <div id="chat-messages-list" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-3 bg-slate-950/40"></div>
 
-            <form id="chat-send-form" novalidate class="p-4 bg-slate-900 border-t border-slate-800 flex items-center gap-2.5">
+            <form id="chat-send-form" novalidate class="p-3 sm:p-4 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
               <input
                 type="text"
                 id="chat-message-input"
                 placeholder="連絡メッセージを入力..."
-                class="flex-1 px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                class="flex-1 min-h-[46px] px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
               <button
                 type="submit"
                 id="chat-send-btn"
-                class="px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl text-sm flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                class="min-h-[46px] px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl text-sm flex items-center gap-1.5 transition cursor-pointer shrink-0"
               >
                 <i data-lucide="send" class="w-4 h-4"></i>
                 <span>送信</span>
@@ -692,32 +703,32 @@
   </div>
 
   <!-- ==================== モーダル 1: 表示名変更 ==================== -->
-  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
           <i data-lucide="user-pen" class="w-4 h-4 text-sky-400"></i>
           <span>表示名（コードネーム / 氏名）変更</span>
         </h3>
-        <button type="button" id="close-profile-modal-btn" class="text-slate-400 hover:text-white cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button type="button" id="close-profile-modal-btn" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="profile-update-form" novalidate class="p-6 space-y-4">
+      <form id="profile-update-form" novalidate class="p-5 sm:p-6 space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">新しい表示名</label>
+          <label class="block text-xs font-bold text-slate-400 mb-1.5">新しい表示名</label>
           <input
             type="text"
             id="profile-name-input"
             required
-            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
           />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancel-profile-modal-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
+          <button type="button" id="cancel-profile-modal-btn" class="min-h-[44px] px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
             キャンセル
           </button>
-          <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
+          <button type="submit" class="min-h-[44px] px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
             保存して同期
           </button>
         </div>
@@ -725,95 +736,182 @@
     </div>
   </div>
 
-  <!-- ==================== モーダル 2: 予定・個人任務追加 ==================== -->
-  <div id="event-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+  <!-- ==================== モーダル 2: 任務自体 / 個人の動き 分離登録モーダル ==================== -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
         <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
           <i data-lucide="calendar-plus" class="w-4 h-4 text-sky-400"></i>
-          <span>予定・任務日の登録</span>
+          <span>予定の追加（任務自体 / 個人の動き）</span>
         </h3>
-        <button type="button" id="close-event-modal-btn" class="text-slate-400 hover:text-white cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button type="button" id="close-event-modal-btn" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="event-create-form" novalidate class="p-6 space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">日付</label>
-          <input
-            type="date"
-            id="event-date-input"
-            required
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">種別</label>
-          <select
-            id="event-type-input"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+
+      <!-- モード切替タブ -->
+      <div class="px-5 pt-4 bg-slate-900 shrink-0">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800">
+          <button
+            type="button"
+            id="mode-tab-mission"
+            class="min-h-[42px] rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
-            <option value="task">任務日（個人任務リストへ配信）</option>
-            <option value="schedule">業務予定</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">対象部署</label>
-          <select
-            id="event-dept-input"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          >
-            <option value="技術部隊">技術部隊</option>
-            <option value="戦闘部隊">戦闘部隊</option>
-            <option value="情報部隊">情報部隊</option>
-            <option value="上層部">上層部</option>
-            <option value="ALL">全部署</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">担当者ID（空欄なら対象部署全員）</label>
-          <input
-            type="text"
-            id="event-assignee-input"
-            placeholder="例: C03"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">任務・予定内容</label>
-          <input
-            type="text"
-            id="event-title-input"
-            required
-            placeholder="内容を入力"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancel-event-modal-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
-            キャンセル
+            <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+            <span>1. 任務自体を登録</span>
           </button>
-          <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
-            登録する
+          <button
+            type="button"
+            id="mode-tab-action"
+            class="min-h-[42px] rounded-lg text-slate-400 hover:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            <span>2. 個人の動きを登録</span>
           </button>
         </div>
-      </form>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <!-- フォームA: 任務自体を登録 -->
+        <form id="mission-create-form" novalidate class="space-y-3.5">
+          <div class="p-3 rounded-xl bg-sky-950/40 border border-sky-500/20 text-xs text-sky-200">
+            まず「任務自体（作戦・全体予定の見出し）」を登録します。登録した任務名の下に各メンバーの個人の動きを時系列で紐づけられます。
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">日付</label>
+            <input
+              type="date"
+              id="mission-date-input"
+              required
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">任務名（見出し）</label>
+            <input
+              type="text"
+              id="mission-title-input"
+              required
+              placeholder="例: 第3区画 通信中継拠点の防衛任務"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">対象部署</label>
+            <select
+              id="mission-dept-input"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            >
+              <option value="ALL">全部署共通</option>
+              <option value="技術部隊">技術部隊</option>
+              <option value="戦闘部隊">戦闘部隊</option>
+              <option value="情報部隊">情報部隊</option>
+              <option value="上層部">上層部</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">任務概要・補足（任意）</label>
+            <input
+              type="text"
+              id="mission-note-input"
+              placeholder="集合場所や全体方針など"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-mission-modal-btn" class="min-h-[44px] px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
+              閉じる
+            </button>
+            <button type="submit" class="min-h-[44px] px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
+              任務自体を登録
+            </button>
+          </div>
+        </form>
+
+        <!-- フォームB: 個人の動きを登録 -->
+        <form id="action-create-form" novalidate class="hidden space-y-3.5">
+          <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/20 text-xs text-emerald-200">
+            選択した任務名の下に表示される「個人の動き（時間・担当者・行動内容）」を登録します。時系列順で自動的に並びます。
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">日付</label>
+            <input
+              type="date"
+              id="action-date-input"
+              required
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">紐づける任務名（既存任務から選択 または 直接入力）</label>
+            <select
+              id="action-mission-select"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-2"
+            >
+              <option value="__CUSTOM__">新しい任務名を手入力する</option>
+            </select>
+            <input
+              type="text"
+              id="action-mission-custom"
+              placeholder="任務名を入力（例: 第3区画 通信中継拠点の防衛任務）"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">開始時刻（時系列並び替え用）</label>
+              <input
+                type="time"
+                id="action-time-input"
+                value="09:00"
+                required
+                class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">対象メンバー</label>
+              <select
+                id="action-assignee-select"
+                class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              ></select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">個人の動き・行動内容</label>
+            <input
+              type="text"
+              id="action-detail-input"
+              required
+              placeholder="例: 北側ゲートで通信機器の周波数チェック"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-action-modal-btn" class="min-h-[44px] px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
+              閉じる
+            </button>
+            <button type="submit" class="min-h-[44px] px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
+              個人の動きを登録
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- ==================== モーダル 3: Firebase Realtime Database 設定 ==================== -->
-  <div id="fb-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+  <div id="fb-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
         <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
           <i data-lucide="cloud-cog" class="w-4 h-4 text-sky-400"></i>
           <span>Firebase Realtime Database 接続設定</span>
         </h3>
-        <button type="button" id="close-fb-modal-btn" class="text-slate-400 hover:text-white cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button type="button" id="close-fb-modal-btn" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="fb-config-form" novalidate class="p-6 space-y-3.5">
+      <form id="fb-config-form" novalidate class="p-5 sm:p-6 space-y-3.5 overflow-y-auto">
         <p class="text-xs text-slate-400">
           ページを開くと自動で接続します。別のFirebaseプロジェクトへ切り替える場合は設定を入力して保存してください（同期パス: <code class="text-sky-300">/portal</code>）。
         </p>
@@ -822,7 +920,7 @@
           <input
             type="text"
             id="fb-database-url"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            class="w-full min-h-[44px] px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
           />
         </div>
         <div>
@@ -830,7 +928,7 @@
           <input
             type="text"
             id="fb-api-key"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            class="w-full min-h-[44px] px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
           />
         </div>
         <div>
@@ -838,7 +936,7 @@
           <input
             type="text"
             id="fb-project-id"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            class="w-full min-h-[44px] px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
           />
         </div>
         <div>
@@ -846,18 +944,18 @@
           <input
             type="text"
             id="fb-app-id"
-            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            class="w-full min-h-[44px] px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
           />
         </div>
-        <div class="flex items-center justify-between gap-2 pt-2">
-          <button type="button" id="fb-reset-default-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold cursor-pointer">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" id="fb-reset-default-btn" class="min-h-[44px] px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold cursor-pointer">
             既定値に戻す
           </button>
           <div class="flex gap-2">
-            <button type="button" id="cancel-fb-modal-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
+            <button type="button" id="cancel-fb-modal-btn" class="min-h-[44px] px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer">
               閉じる
             </button>
-            <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
+            <button type="submit" class="min-h-[44px] px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
               接続・保存
             </button>
           </div>
@@ -873,7 +971,6 @@
       getDatabase,
       ref,
       set,
-      push,
       update,
       remove,
       onValue
@@ -979,7 +1076,7 @@
       currentUser: null,
       activeNav: "dashboard",
       activeDeptKey: "tech",
-      deptViewMode: "mine", // "mine" | "all"
+      deptViewMode: "mine",
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
       selectedDate: new Date().toISOString().slice(0, 10),
@@ -1034,7 +1131,7 @@
         error: "border-rose-500/40 bg-slate-900/95 text-rose-200"
       };
       const el = document.createElement("div");
-      el.className = `px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs max-w-sm ${toneMap[tone] || toneMap.info}`;
+      el.className = `px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs sm:max-w-sm ${toneMap[tone] || toneMap.info}`;
       el.innerHTML = `<div class="font-bold">${esc(title)}</div>${message ? `<div class="text-slate-300 mt-0.5">${esc(message)}</div>` : ""}`;
       container.appendChild(el);
       setTimeout(() => {
@@ -1132,7 +1229,6 @@
       if (hLbl) hLbl.textContent = label;
     }
 
-    // ページを開くと全メンバーが自動でFirebase Realtime Databaseへ接続
     function connectRealtimeDatabase(customConfig = null) {
       const cfg = customConfig ? { ...DEFAULT_FIREBASE_CONFIG, ...customConfig } : state.fbConfig;
       state.fbConfig = cfg;
@@ -1221,30 +1317,19 @@
       return user.department === deptName || user.department === "上層部";
     }
 
-    function getDeptKeyByName(deptName) {
-      const found = DEPARTMENTS.find((d) => d.name === deptName);
-      return found ? found.key : "tech";
-    }
-
     function syncUserPermissionsUI() {
       const u = state.currentUser;
       if (!u) return;
       const admin = isAdminUser(u);
 
       const maintNav = document.getElementById("nav-maintenance");
-      if (maintNav) {
-        maintNav.classList.toggle("hidden", !admin);
-      }
+      if (maintNav) maintNav.classList.toggle("hidden", !admin);
 
       const accessBadge = document.getElementById("dept-access-badge");
-      if (accessBadge) {
-        accessBadge.textContent = admin ? "全4部署閲覧可" : u.department;
-      }
+      if (accessBadge) accessBadge.textContent = admin ? "全4部署閲覧可" : u.department;
 
       const sidebarRole = document.getElementById("sidebar-role-text");
-      if (sidebarRole) {
-        sidebarRole.textContent = admin ? `${u.department} / 全権限` : u.department;
-      }
+      if (sidebarRole) sidebarRole.textContent = admin ? `${u.department} / 全権限` : u.department;
 
       DEPARTMENTS.forEach((dept) => {
         const btn = document.querySelector(`[data-nav="${dept.key}"]`);
@@ -1293,9 +1378,7 @@
       }
 
       state.activeNav = target;
-      if (deptObj) {
-        state.activeDeptKey = deptObj.key;
-      }
+      if (deptObj) state.activeDeptKey = deptObj.key;
 
       document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.classList.toggle("bg-sky-600/20", btn.dataset.nav === target);
@@ -1320,11 +1403,8 @@
         sec.classList.toggle("hidden", sec.id !== activeViewId);
       });
 
-      // モバイルドロワーを閉じる
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("sidebar-overlay");
-      if (sidebar) sidebar.classList.add("-translate-x-full");
-      if (overlay) overlay.classList.add("hidden");
+      document.getElementById("sidebar")?.classList.add("-translate-x-full");
+      document.getElementById("sidebar-overlay")?.classList.add("hidden");
 
       if (target === "dashboard") renderDashboard();
       if (target === "maintenance") renderMaintenanceUsers();
@@ -1373,78 +1453,176 @@
       refreshIcons();
     }
 
-    function getAssignedTasksForUser(user) {
-      if (!user) return [];
-      const items = [];
-      Object.values(state.events || {}).forEach((ev) => {
-        if (!ev) return;
-        const matchAssignee = ev.assignee && ev.assignee.trim() === user.id;
-        const matchDept = !ev.assignee && (ev.department === user.department || ev.department === "ALL");
-        if (ev.type === "task" || matchAssignee || matchDept) {
-          if (matchAssignee || matchDept) {
-            const taskKey = `${ev.id || ev.date}_${user.id}`;
-            const statusObj = (state.tasks[user.id] || {})[taskKey] || {};
-            items.push({
-              taskKey,
-              date: ev.date || "",
-              title: ev.title || "",
-              department: ev.department || user.department,
-              assignee: ev.assignee || user.department,
-              done: Boolean(statusObj.done)
+    // ==================== 任務自体＆個人の動き グルーピング・時系列生成ヘルパー ====================
+    function buildMissionGroups(filterFn = () => true) {
+      const entries = Object.entries(state.events || {})
+        .map(([key, ev]) => ({ ...ev, _key: key }))
+        .filter((ev) => ev && ev.date && filterFn(ev));
+
+      const groupsMap = new Map();
+
+      // 1. 先に「任務自体（kind === 'mission'）」を見出しとして登録
+      entries.forEach((ev) => {
+        const kind = ev.kind || (ev.type === "schedule" ? "mission" : "mission");
+        if (kind === "mission") {
+          const missionTitle = (ev.missionTitle || ev.title || "無題の任務").trim();
+          const groupKey = `${ev.date}__${missionTitle}`;
+          if (!groupsMap.has(groupKey)) {
+            groupsMap.set(groupKey, {
+              groupKey,
+              date: ev.date,
+              missionTitle,
+              department: ev.department || "ALL",
+              note: ev.note || "",
+              missionEvent: ev,
+              actions: []
             });
+          } else if (!groupsMap.get(groupKey).missionEvent) {
+            groupsMap.get(groupKey).missionEvent = ev;
+            groupsMap.get(groupKey).note = ev.note || groupsMap.get(groupKey).note;
+            groupsMap.get(groupKey).department = ev.department || groupsMap.get(groupKey).department;
           }
         }
       });
-      return items.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      // 2. 「個人の動き（kind === 'action'）」および旧データ形式を該当する任務見出しの下へ紐づけ
+      entries.forEach((ev) => {
+        const kind = ev.kind || (ev.assignee ? "action" : "mission");
+        if (kind === "action") {
+          const missionTitle = (ev.missionTitle || ev.title || "個別行動・任務").trim();
+          const groupKey = `${ev.date}__${missionTitle}`;
+          if (!groupsMap.has(groupKey)) {
+            groupsMap.set(groupKey, {
+              groupKey,
+              date: ev.date,
+              missionTitle,
+              department: ev.department || "ALL",
+              note: "",
+              missionEvent: null,
+              actions: []
+            });
+          }
+          groupsMap.get(groupKey).actions.push({
+            _key: ev._key,
+            time: ev.time || "00:00",
+            assignee: ev.assignee || "",
+            assigneeName: ev.assigneeName || (state.users[ev.assignee]?.name || ev.assignee || "全員"),
+            department: ev.department || "",
+            detail: ev.detail || ev.title || ""
+          });
+        }
+      });
+
+      // 3. 日付順・個人の動きの時刻（時系列）順でソート
+      const groups = Array.from(groupsMap.values()).sort((a, b) => {
+        const dCmp = (a.date || "").localeCompare(b.date || "");
+        if (dCmp !== 0) return dCmp;
+        return (a.missionTitle || "").localeCompare(b.missionTitle || "");
+      });
+
+      groups.forEach((g) => {
+        g.actions.sort((a, b) => {
+          const tCmp = (a.time || "99:99").localeCompare(b.time || "99:99");
+          if (tCmp !== 0) return tCmp;
+          return (a.assignee || "").localeCompare(b.assignee || "");
+        });
+      });
+
+      return groups;
     }
 
-    function toggleTaskDone(userId, taskKey, currentDone) {
-      if (!state.db || !userId || !taskKey) return;
-      set(ref(state.db, `portal/tasks/${userId}/${taskKey}`), {
-        done: !currentDone,
-        updatedAt: Date.now()
-      }).catch((err) => showToast("タスク更新エラー", err.message, "error"));
+    function renderMissionGroupCard(group, options = {}) {
+      const { showDate = true, allowDelete = false } = options;
+      const actionsHtml = group.actions.length === 0
+        ? `<div class="text-xs text-slate-500 pl-3 py-1">個人の動きはまだ登録されていません。</div>`
+        : `<div class="relative pl-4 border-l-2 border-slate-700/80 space-y-2.5 mt-2.5">
+            ${group.actions.map((act) => `
+              <div class="relative bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-slate-900 absolute -left-[21px] top-3.5"></span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span class="font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${esc(act.time || "--:--")}</span>
+                    <span class="font-bold text-slate-100">${esc(act.assigneeName)}</span>
+                    ${act.assignee ? `<span class="text-[11px] text-slate-400">(${esc(act.assignee)})</span>` : ""}
+                  </div>
+                  <div class="text-sm text-slate-200 mt-1 break-words">${esc(act.detail)}</div>
+                </div>
+                ${allowDelete ? `
+                  <button
+                    type="button"
+                    data-del-event="${esc(act._key)}"
+                    class="min-h-[34px] px-2.5 py-1 text-xs text-slate-400 hover:text-rose-400 bg-slate-900 rounded-lg border border-slate-800 cursor-pointer shrink-0"
+                  >
+                    削除
+                  </button>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>`;
+
+      return `
+        <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">任務</span>
+                ${showDate ? `<span class="text-xs font-mono text-slate-400">${esc(group.date)}</span>` : ""}
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${esc(group.department === "ALL" ? "全部署" : group.department)}</span>
+              </div>
+              <h4 class="text-base font-bold text-white leading-snug">${esc(group.missionTitle)}</h4>
+              ${group.note ? `<p class="text-xs text-slate-400 mt-1">${esc(group.note)}</p>` : ""}
+            </div>
+            ${allowDelete && group.missionEvent ? `
+              <button
+                type="button"
+                data-del-event="${esc(group.missionEvent._key)}"
+                class="min-h-[34px] px-2.5 py-1 text-xs text-slate-400 hover:text-rose-400 bg-slate-900 rounded-lg border border-slate-800 cursor-pointer shrink-0"
+              >
+                任務削除
+              </button>
+            ` : ""}
+          </div>
+          ${actionsHtml}
+        </div>
+      `;
+    }
+
+    function bindDeleteEventButtons(container) {
+      if (!container) return;
+      container.querySelectorAll("[data-del-event]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const evKey = btn.dataset.delEvent;
+          if (!evKey) return;
+          delete state.events[evKey];
+          saveLocalCache();
+          if (state.db) {
+            remove(ref(state.db, `portal/events/${evKey}`)).catch(() => {});
+          }
+          renderCalendar();
+          renderDepartmentView();
+          renderDashboard();
+          showToast("削除完了", "予定・動きを削除しました。", "info");
+        });
+      });
     }
 
     function renderDashboard() {
       const u = state.currentUser;
       if (!u) return;
 
-      // 自分宛ての個人任務リスト
-      const myTasks = getAssignedTasksForUser(u);
+      const groups = buildMissionGroups((ev) => {
+        if (isAdminUser(u)) return true;
+        return ev.assignee === u.id || ev.department === u.department || ev.department === "ALL";
+      });
+
       const countBadge = document.getElementById("dashboard-my-task-count");
       const taskContainer = document.getElementById("dashboard-my-tasks");
-      if (countBadge) countBadge.textContent = `${myTasks.length} 件`;
+      if (countBadge) countBadge.textContent = `${groups.length} 件`;
       if (taskContainer) {
-        if (myTasks.length === 0) {
-          taskContainer.innerHTML = `<div class="text-xs text-slate-400 py-2">現在あなた宛ての個人任務はありません。</div>`;
+        if (groups.length === 0) {
+          taskContainer.innerHTML = `<div class="text-xs text-slate-400 py-2">現在登録されている任務・個人の動きはありません。</div>`;
         } else {
-          taskContainer.innerHTML = myTasks.map((t) => `
-            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-              <label class="flex items-center gap-3 cursor-pointer flex-1">
-                <input
-                  type="checkbox"
-                  ${t.done ? "checked" : ""}
-                  data-dash-task-key="${esc(t.taskKey)}"
-                  data-dash-task-done="${t.done ? "1" : "0"}"
-                  class="w-4 h-4 rounded accent-sky-500 cursor-pointer"
-                />
-                <div>
-                  <div class="text-sm font-medium ${t.done ? "line-through text-slate-500" : "text-slate-100"}">${esc(t.title)}</div>
-                  <div class="text-[11px] text-slate-400">${esc(t.date)} ・ ${esc(t.department)}</div>
-                </div>
-              </label>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${t.done ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">
-                ${t.done ? "完了" : "進行中"}
-              </span>
-            </div>
-          `).join("");
-
-          taskContainer.querySelectorAll("[data-dash-task-key]").forEach((cb) => {
-            cb.addEventListener("change", () => {
-              toggleTaskDone(u.id, cb.dataset.dashTaskKey, cb.dataset.dashTaskDone === "1");
-            });
-          });
+          taskContainer.innerHTML = groups.map((g) => renderMissionGroupCard(g, { showDate: true, allowDelete: false })).join("");
         }
       }
 
@@ -1458,7 +1636,7 @@
             <button
               type="button"
               data-jump-dept="${esc(dept.key)}"
-              class="text-left p-4 rounded-2xl bg-slate-900 border ${allowed ? "border-slate-800 hover:border-sky-500/50" : "border-slate-800/60 opacity-60"} transition shadow-sm cursor-pointer flex flex-col justify-between gap-3"
+              class="min-h-[88px] text-left p-4 rounded-2xl bg-slate-900 border ${allowed ? "border-slate-800 hover:border-sky-500/50" : "border-slate-800/60 opacity-60"} transition shadow-sm cursor-pointer flex flex-col justify-between gap-2.5"
             >
               <div class="flex items-center justify-between">
                 <span class="text-xs font-mono text-slate-400">${esc(dept.code)}</span>
@@ -1468,7 +1646,7 @@
               </div>
               <div>
                 <div class="font-bold text-slate-100 text-base">${esc(dept.name)}</div>
-                <div class="text-xs text-slate-400 mt-1">所属人員: ${membersCount} 名</div>
+                <div class="text-xs text-slate-400 mt-0.5">所属人員: ${membersCount} 名</div>
               </div>
             </button>
           `;
@@ -1482,25 +1660,11 @@
       // 直近の予定プレビュー
       const upcomingEl = document.getElementById("dashboard-upcoming-events");
       if (upcomingEl) {
-        const evList = Object.values(state.events || {})
-          .filter((ev) => ev && (isAdminUser(u) || ev.department === u.department || ev.department === "ALL" || ev.assignee === u.id))
-          .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
-          .slice(0, 6);
-
-        if (evList.length === 0) {
+        const upcomingGroups = groups.slice(0, 4);
+        if (upcomingGroups.length === 0) {
           upcomingEl.innerHTML = `<div class="py-4 text-xs text-slate-400">登録されている予定・任務はありません。</div>`;
         } else {
-          upcomingEl.innerHTML = evList.map((ev) => `
-            <div class="py-3 flex items-center justify-between gap-3">
-              <div>
-                <div class="text-sm font-medium text-slate-100">${esc(ev.title)}</div>
-                <div class="text-xs text-slate-400 mt-0.5">${esc(ev.date)} ・ ${esc(ev.department)}${ev.assignee ? ` ・ 担当: ${esc(ev.assignee)}` : ""}</div>
-              </div>
-              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                ${ev.type === "task" ? "任務日" : "予定"}
-              </span>
-            </div>
-          `).join("");
+          upcomingEl.innerHTML = upcomingGroups.map((g) => renderMissionGroupCard(g, { showDate: true, allowDelete: false })).join("");
         }
       }
       refreshIcons();
@@ -1513,7 +1677,7 @@
 
       const banner = document.getElementById("dept-banner");
       if (banner) {
-        banner.className = `rounded-2xl p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden ${dept.banner}`;
+        banner.className = `rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden ${dept.banner}`;
       }
       const codeEl = document.getElementById("dept-code");
       const titleEl = document.getElementById("dept-title");
@@ -1534,45 +1698,27 @@
       const allBtn = document.getElementById("tab-dept-all");
       if (mineBtn && allBtn) {
         mineBtn.className = state.deptViewMode === "mine"
-          ? "px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer"
-          : "px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer";
+          ? "min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer"
+          : "min-h-[38px] px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer";
         allBtn.className = state.deptViewMode === "all"
-          ? "px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer"
-          : "px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer";
+          ? "min-h-[38px] px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer"
+          : "min-h-[38px] px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer";
       }
 
       const taskListEl = document.getElementById("dept-task-list");
       if (taskListEl) {
-        let rows = [];
-        if (showAllTab && state.deptViewMode === "all") {
-          rows = Object.values(state.events || {})
-            .filter((ev) => ev && (ev.department === dept.name || ev.department === "ALL"))
-            .map((ev) => ({
-              date: ev.date || "",
-              title: ev.title || "",
-              department: ev.department || dept.name,
-              assignee: ev.assignee || dept.name
-            }));
-        } else {
-          rows = getAssignedTasksForUser(u).filter(
-            (t) => t.department === dept.name || t.department === "ALL" || t.assignee === u.id
-          );
-        }
+        const groups = buildMissionGroups((ev) => {
+          const deptMatch = ev.department === dept.name || ev.department === "ALL" || (ev.assignee && state.users[ev.assignee]?.department === dept.name);
+          if (!deptMatch) return false;
+          if (showAllTab && state.deptViewMode === "all") return true;
+          return ev.assignee === u.id || !ev.assignee;
+        });
 
-        if (rows.length === 0) {
-          taskListEl.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">表示する個人任務はありません。</div>`;
+        if (groups.length === 0) {
+          taskListEl.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">表示する任務・個人の動きはありません。</div>`;
         } else {
-          taskListEl.innerHTML = rows.map((r) => `
-            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-3">
-              <div>
-                <div class="text-sm font-semibold text-slate-100">${esc(r.title)}</div>
-                <div class="text-xs text-slate-400 mt-0.5">${esc(r.date)} ・ 対象: ${esc(r.department)} ・ 担当: ${esc(r.assignee)}</div>
-              </div>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                ${esc(r.department)}
-              </span>
-            </div>
-          `).join("");
+          taskListEl.innerHTML = groups.map((g) => renderMissionGroupCard(g, { showDate: true, allowDelete: isAdminUser(u) })).join("");
+          bindDeleteEventButtons(taskListEl);
         }
       }
 
@@ -1606,28 +1752,28 @@
         const isC03 = u.id === "C03";
         return `
           <tr data-uid="${esc(u.id)}">
-            <td class="py-3 px-4 font-mono text-xs text-sky-300 font-bold">${esc(u.id)}</td>
-            <td class="py-3 px-4">
+            <td class="py-3 px-3.5 font-mono text-xs text-sky-300 font-bold">${esc(u.id)}</td>
+            <td class="py-3 px-3.5">
               <input
                 type="text"
                 value="${esc(u.name)}"
                 data-edit-name="${esc(u.id)}"
-                class="w-36 px-2.5 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                class="min-h-[40px] w-36 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-base sm:text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
               />
             </td>
-            <td class="py-3 px-4">
+            <td class="py-3 px-3.5">
               <input
                 type="text"
                 value="${esc(u.password || "")}"
                 data-edit-pw="${esc(u.id)}"
-                class="w-32 px-2.5 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                class="min-h-[40px] w-32 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-base sm:text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
               />
             </td>
-            <td class="py-3 px-4">
+            <td class="py-3 px-3.5">
               <select
                 data-edit-dept="${esc(u.id)}"
                 ${isC03 ? "disabled" : ""}
-                class="px-2.5 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                class="min-h-[40px] px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-base sm:text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
               >
                 <option value="戦闘部隊" ${u.department === "戦闘部隊" ? "selected" : ""}>戦闘部隊</option>
                 <option value="情報部隊" ${u.department === "情報部隊" ? "selected" : ""}>情報部隊</option>
@@ -1636,11 +1782,11 @@
               </select>
               ${isC03 ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">全権限</span>` : ""}
             </td>
-            <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+            <td class="py-3 px-3.5 text-right space-x-1.5 whitespace-nowrap">
               <button
                 type="button"
                 data-save-user="${esc(u.id)}"
-                class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                class="min-h-[38px] px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold cursor-pointer"
               >
                 保存
               </button>
@@ -1648,7 +1794,7 @@
                 <button
                   type="button"
                   data-del-user="${esc(u.id)}"
-                  class="px-2.5 py-1 bg-rose-950 hover:bg-rose-800 text-rose-200 border border-rose-500/30 rounded-lg text-xs font-semibold cursor-pointer"
+                  class="min-h-[38px] px-3 py-1.5 bg-rose-950 hover:bg-rose-800 text-rose-200 border border-rose-500/30 rounded-lg text-xs font-semibold cursor-pointer"
                 >
                   削除
                 </button>
@@ -1767,7 +1913,7 @@
 
       const cells = [];
       for (let i = 0; i < firstDay; i++) {
-        cells.push(`<div class="h-20 rounded-xl bg-slate-950/30 border border-slate-800/40"></div>`);
+        cells.push(`<div class="min-h-[64px] sm:h-20 rounded-xl bg-slate-950/30 border border-slate-800/40"></div>`);
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -1775,24 +1921,24 @@
         const dd = String(d).padStart(2, "0");
         const dateStr = `${y}-${mm}-${dd}`;
         const isSelected = state.selectedDate === dateStr;
-        const dayEvents = Object.values(state.events || {}).filter((ev) => ev && ev.date === dateStr);
+        const dayGroups = buildMissionGroups((ev) => ev.date === dateStr);
 
         cells.push(`
           <button
             type="button"
             data-cal-date="${dateStr}"
-            class="h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${
+            class="min-h-[64px] sm:h-20 p-1 sm:p-1.5 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${
               isSelected
                 ? "bg-sky-950/60 border-sky-400"
                 : "bg-slate-950/70 border-slate-800 hover:border-slate-600"
             }"
           >
             <span class="text-xs font-bold ${isSelected ? "text-sky-300" : "text-slate-300"}">${d}</span>
-            <div class="space-y-0.5 overflow-hidden">
-              ${dayEvents.slice(0, 2).map((ev) => `
-                <div class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 truncate">${esc(ev.title)}</div>
+            <div class="space-y-0.5 overflow-hidden w-full">
+              ${dayGroups.slice(0, 2).map((g) => `
+                <div class="text-[10px] px-1 py-0.5 rounded bg-sky-500/20 text-sky-200 truncate">${esc(g.missionTitle)}</div>
               `).join("")}
-              ${dayEvents.length > 2 ? `<div class="text-[10px] text-slate-400">+${dayEvents.length - 2}件</div>` : ""}
+              ${dayGroups.length > 2 ? `<div class="text-[10px] text-slate-400">+${dayGroups.length - 2}件</div>` : ""}
             </div>
           </button>
         `);
@@ -1816,73 +1962,104 @@
       if (label) label.textContent = state.selectedDate;
       if (!listEl) return;
 
-      const items = Object.entries(state.events || {})
-        .filter(([, ev]) => ev && ev.date === state.selectedDate)
-        .map(([key, ev]) => ({ ...ev, _key: key }));
-
-      if (items.length === 0) {
-        listEl.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">この日の予定・任務はありません。</div>`;
+      const dayGroups = buildMissionGroups((ev) => ev.date === state.selectedDate);
+      if (dayGroups.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">この日の任務・個人の動きはまだありません。</div>`;
         return;
       }
 
-      listEl.innerHTML = items.map((ev) => `
-        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-start justify-between gap-2">
-          <div>
-            <div class="text-sm font-semibold text-slate-100">${esc(ev.title)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">
-              ${esc(ev.department || "")}${ev.assignee ? ` ・ 担当: ${esc(ev.assignee)}` : ""}
-            </div>
-          </div>
-          <button
-            type="button"
-            data-del-event="${esc(ev._key)}"
-            class="text-xs text-slate-400 hover:text-rose-400 px-1.5 py-0.5 cursor-pointer"
-            title="削除"
-          >
-            削除
-          </button>
-        </div>
-      `).join("");
-
-      listEl.querySelectorAll("[data-del-event]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const evKey = btn.dataset.delEvent;
-          delete state.events[evKey];
-          saveLocalCache();
-          if (state.db) {
-            remove(ref(state.db, `portal/events/${evKey}`)).catch(() => {});
-          }
-          renderCalendar();
-          renderDepartmentView();
-          renderDashboard();
-          showToast("削除完了", "予定・任務を削除しました。", "info");
-        });
-      });
+      listEl.innerHTML = dayGroups
+        .map((g) => renderMissionGroupCard(g, { showDate: false, allowDelete: true }))
+        .join("");
+      bindDeleteEventButtons(listEl);
     }
 
-    function handleCreateEventSubmit(event) {
+    // ==================== 予定追加モーダル制御（「任務自体」と「個人の動き」の分離） ====================
+    function switchEventModalMode(mode) {
+      const tabMission = document.getElementById("mode-tab-mission");
+      const tabAction = document.getElementById("mode-tab-action");
+      const formMission = document.getElementById("mission-create-form");
+      const formAction = document.getElementById("action-create-form");
+
+      const isMission = mode === "mission";
+      if (tabMission) {
+        tabMission.className = isMission
+          ? "min-h-[42px] rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+          : "min-h-[42px] rounded-lg text-slate-400 hover:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer";
+      }
+      if (tabAction) {
+        tabAction.className = !isMission
+          ? "min-h-[42px] rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+          : "min-h-[42px] rounded-lg text-slate-400 hover:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer";
+      }
+      if (formMission) formMission.classList.toggle("hidden", !isMission);
+      if (formAction) formAction.classList.toggle("hidden", isMission);
+    }
+
+    function populateActionModalOptions(targetDate) {
+      const missionSel = document.getElementById("action-mission-select");
+      const customInp = document.getElementById("action-mission-custom");
+      const assigneeSel = document.getElementById("action-assignee-select");
+
+      if (missionSel) {
+        const existingMissions = buildMissionGroups((ev) => !targetDate || ev.date === targetDate);
+        const options = existingMissions.map((g) =>
+          `<option value="${esc(g.missionTitle)}">${esc(g.missionTitle)}（${esc(g.date)}）</option>`
+        );
+        options.push(`<option value="__CUSTOM__">＋ 新しい任務名を手入力する</option>`);
+        missionSel.innerHTML = options.join("");
+        if (existingMissions.length > 0) {
+          missionSel.value = existingMissions[0].missionTitle;
+          if (customInp) customInp.classList.add("hidden");
+        } else {
+          missionSel.value = "__CUSTOM__";
+          if (customInp) customInp.classList.remove("hidden");
+        }
+      }
+
+      if (assigneeSel) {
+        const usersList = Object.values(state.users || {});
+        assigneeSel.innerHTML = usersList.map((u) =>
+          `<option value="${esc(u.id)}" ${state.currentUser && u.id === state.currentUser.id ? "selected" : ""}>${esc(u.name)}（${esc(u.id)} / ${esc(u.department)}）</option>`
+        ).join("");
+      }
+    }
+
+    function openEventModal(initialMode = "mission") {
+      const mDate = document.getElementById("mission-date-input");
+      const aDate = document.getElementById("action-date-input");
+      if (mDate) mDate.value = state.selectedDate;
+      if (aDate) aDate.value = state.selectedDate;
+      populateActionModalOptions(state.selectedDate);
+      switchEventModalMode(initialMode);
+      document.getElementById("event-modal")?.classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function handleMissionCreateSubmit(event) {
       event.preventDefault();
       if (!state.currentUser) return;
 
-      const dateVal = document.getElementById("event-date-input")?.value || state.selectedDate;
-      const typeVal = document.getElementById("event-type-input")?.value || "task";
-      const deptVal = document.getElementById("event-dept-input")?.value || state.currentUser.department;
-      const assigneeVal = (document.getElementById("event-assignee-input")?.value || "").trim();
-      const titleVal = (document.getElementById("event-title-input")?.value || "").trim();
+      const dateVal = document.getElementById("mission-date-input")?.value || state.selectedDate;
+      const titleVal = (document.getElementById("mission-title-input")?.value || "").trim();
+      const deptVal = document.getElementById("mission-dept-input")?.value || "ALL";
+      const noteVal = (document.getElementById("mission-note-input")?.value || "").trim();
 
       if (!dateVal || !titleVal) {
-        showToast("入力不足", "日付と内容を入力してください。", "warn");
+        showToast("入力不足", "日付と任務名を入力してください。", "warn");
         return;
       }
 
-      const id = "ev-" + Date.now();
+      const id = "mission-" + Date.now();
       const payload = {
         id,
+        kind: "mission",
+        type: "task",
         date: dateVal,
-        type: typeVal,
-        department: deptVal,
-        assignee: assigneeVal,
+        missionTitle: titleVal,
         title: titleVal,
+        department: deptVal,
+        note: noteVal,
         createdBy: state.currentUser.id,
         createdAt: Date.now()
       };
@@ -1893,18 +2070,72 @@
         set(ref(state.db, `portal/events/${id}`), payload).catch(() => {});
       }
 
-      const titleInput = document.getElementById("event-title-input");
-      const assigneeInput = document.getElementById("event-assignee-input");
-      if (titleInput) titleInput.value = "";
-      if (assigneeInput) assigneeInput.value = "";
+      const titleInp = document.getElementById("mission-title-input");
+      const noteInp = document.getElementById("mission-note-input");
+      if (titleInp) titleInp.value = "";
+      if (noteInp) noteInp.value = "";
 
       document.getElementById("event-modal")?.classList.add("hidden");
       state.selectedDate = dateVal;
       renderCalendar();
       renderDepartmentView();
       renderDashboard();
-      pushNotification("新規任務・予定登録", `${dateVal}: ${titleVal}`);
-      showToast("登録完了", "カレンダーと個人任務へ反映しました。", "success");
+      pushNotification("任務登録", `${dateVal}: ${titleVal}`);
+      showToast("任務自体を登録しました", `見出し「${titleVal}」を追加しました。`, "success");
+    }
+
+    function handleActionCreateSubmit(event) {
+      event.preventDefault();
+      if (!state.currentUser) return;
+
+      const dateVal = document.getElementById("action-date-input")?.value || state.selectedDate;
+      const missionSelVal = document.getElementById("action-mission-select")?.value || "__CUSTOM__";
+      const missionCustomVal = (document.getElementById("action-mission-custom")?.value || "").trim();
+      const missionTitle = missionSelVal === "__CUSTOM__" ? missionCustomVal : missionSelVal;
+
+      const timeVal = document.getElementById("action-time-input")?.value || "09:00";
+      const assigneeId = document.getElementById("action-assignee-select")?.value || state.currentUser.id;
+      const detailVal = (document.getElementById("action-detail-input")?.value || "").trim();
+
+      if (!dateVal || !missionTitle || !detailVal) {
+        showToast("入力不足", "日付・任務名・個人の動きを入力してください。", "warn");
+        return;
+      }
+
+      const targetUser = state.users[assigneeId] || state.currentUser;
+      const id = "act-" + Date.now();
+      const payload = {
+        id,
+        kind: "action",
+        type: "task",
+        date: dateVal,
+        missionTitle,
+        title: detailVal,
+        detail: detailVal,
+        time: timeVal,
+        assignee: targetUser.id,
+        assigneeName: targetUser.name,
+        department: targetUser.department,
+        createdBy: state.currentUser.id,
+        createdAt: Date.now()
+      };
+
+      state.events[id] = payload;
+      saveLocalCache();
+      if (state.db) {
+        set(ref(state.db, `portal/events/${id}`), payload).catch(() => {});
+      }
+
+      const detailInp = document.getElementById("action-detail-input");
+      if (detailInp) detailInp.value = "";
+
+      document.getElementById("event-modal")?.classList.add("hidden");
+      state.selectedDate = dateVal;
+      renderCalendar();
+      renderDepartmentView();
+      renderDashboard();
+      pushNotification("個人の動き登録", `${timeVal} ${targetUser.name}: ${detailVal}`);
+      showToast("個人の動きを登録しました", `「${missionTitle}」の ${timeVal} に追加しました。`, "success");
     }
 
     function renderChat() {
@@ -1930,7 +2161,7 @@
               <span class="font-bold text-sky-300">${esc(m.senderName || m.senderId || "")} <span class="font-normal text-slate-400">(${esc(m.department || "")})</span></span>
               <span>${esc(timeStr)}</span>
             </div>
-            <div class="text-sm text-slate-100 whitespace-pre-wrap">${esc(m.text)}</div>
+            <div class="text-sm text-slate-100 whitespace-pre-wrap break-words">${esc(m.text)}</div>
           </div>
         `;
       }).join("");
@@ -2034,7 +2265,7 @@
       showToast("Firebase 設定を保存しました", "Realtime Database へ再接続します。", "success");
     }
 
-    // イベントバインド（すべてリロード防止・安全動作）
+    // イベントバインド
     document.getElementById("login-form")?.addEventListener("submit", handleLoginSubmit);
     document.getElementById("toggle-login-pw")?.addEventListener("click", () => {
       const pw = document.getElementById("login-password");
@@ -2133,15 +2364,26 @@
       renderCalendar();
     });
 
-    document.getElementById("open-event-modal-btn")?.addEventListener("click", () => {
-      const dateInp = document.getElementById("event-date-input");
-      if (dateInp) dateInp.value = state.selectedDate;
-      document.getElementById("event-modal")?.classList.remove("hidden");
-      refreshIcons();
-    });
+    document.getElementById("open-mission-modal-btn")?.addEventListener("click", () => openEventModal("mission"));
+    document.getElementById("open-action-modal-btn")?.addEventListener("click", () => openEventModal("action"));
+    document.getElementById("mode-tab-mission")?.addEventListener("click", () => switchEventModalMode("mission"));
+    document.getElementById("mode-tab-action")?.addEventListener("click", () => switchEventModalMode("action"));
     document.getElementById("close-event-modal-btn")?.addEventListener("click", () => document.getElementById("event-modal")?.classList.add("hidden"));
-    document.getElementById("cancel-event-modal-btn")?.addEventListener("click", () => document.getElementById("event-modal")?.classList.add("hidden"));
-    document.getElementById("event-create-form")?.addEventListener("submit", handleCreateEventSubmit);
+    document.getElementById("cancel-mission-modal-btn")?.addEventListener("click", () => document.getElementById("event-modal")?.classList.add("hidden"));
+    document.getElementById("cancel-action-modal-btn")?.addEventListener("click", () => document.getElementById("event-modal")?.classList.add("hidden"));
+
+    document.getElementById("action-date-input")?.addEventListener("change", (e) => {
+      populateActionModalOptions(e.target.value);
+    });
+    document.getElementById("action-mission-select")?.addEventListener("change", (e) => {
+      const customInp = document.getElementById("action-mission-custom");
+      if (customInp) {
+        customInp.classList.toggle("hidden", e.target.value !== "__CUSTOM__");
+      }
+    });
+
+    document.getElementById("mission-create-form")?.addEventListener("submit", handleMissionCreateSubmit);
+    document.getElementById("action-create-form")?.addEventListener("submit", handleActionCreateSubmit);
 
     document.getElementById("chat-send-form")?.addEventListener("submit", handleChatSubmit);
 
