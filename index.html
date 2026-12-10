@@ -1,3423 +1,786 @@
 <!DOCTYPE html>
-<html lang="ja" class="dark">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYNDICATE OPERATIONS | 統合組織管理ポータル</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans JP -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <title>組織管理ポータル（Realtime Database 同期版）</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
-      background-color: #090d16;
-      color: #e2e8f0;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
     }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #273549;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      transition: background 0.15s, border-color 0.15s;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 3px;
+    button:hover { background: #334661; border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    button.primary:hover { background: #0369a1; }
+    button.success { background: #15803d; border-color: #22c55e; color: #fff; }
+    button.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
     }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--accent-2); }
+    .dot.err { background: var(--danger); }
+
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .login-box { max-width: 420px; margin: 48px auto; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .msg-error { color: #fca5a5; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); padding: 8px 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; }
+    .msg-ok { color: #86efac; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); padding: 8px 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+
+    .chat-log {
+      height: 280px;
+      overflow-y: auto;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-item { background: #162238; border: 1px solid #263859; border-radius: 8px; padding: 8px 10px; }
+    .chat-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .task-done { text-decoration: line-through; color: var(--muted); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #273549; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-200 antialiased min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
-
-  <!-- ==================== 通知トースト ==================== -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- ==================== 1. ログイン画面 ==================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-[#0d192b] to-slate-950 p-4 relative">
-    <!-- 右上：Firebase Realtime Database 設定ボタン -->
-    <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
-      <button
-        type="button"
-        id="open-fb-login-btn"
-        class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-md flex items-center gap-2 transition cursor-pointer"
-      >
-        <span id="login-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span id="login-sync-label">ローカル動作中</span>
-        <i data-lucide="cloud-cog" class="w-4 h-4 text-sky-400"></i>
-      </button>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>組織管理ポータル</span>
+      <span id="syncStatus" class="status-pill">
+        <span id="syncDot" class="dot"></span>
+        <span id="syncText">Firebase 自動接続中...</span>
+      </span>
     </div>
-
-    <div class="w-full max-w-md bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
-      <!-- ヘッダー帯 -->
-      <div class="bg-gradient-to-r from-slate-900 via-[#132644] to-slate-900 px-8 py-8 text-white text-center relative overflow-hidden border-b border-slate-800">
-        <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 16px 16px;"></div>
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-400/30 mb-3 shadow-inner">
-          <i data-lucide="shield" class="w-8 h-8 text-sky-400"></i>
-        </div>
-        <h1 class="text-xl font-bold tracking-wider uppercase text-slate-100">SYNDICATE OPERATIONS</h1>
-        <p class="text-xs text-sky-300/80 mt-1 tracking-widest">統合組織管理システム / TACTICAL PORTAL</p>
-      </div>
-
-      <!-- ログインフォーム（ログインID・アカウントヒント非表示） -->
-      <form id="login-form" class="p-7 space-y-4">
-        <div>
-          <label for="login-id" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-            ログイン ID
-          </label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-              <i data-lucide="user" class="w-4 h-4"></i>
-            </span>
-            <input
-              type="text"
-              id="login-id"
-              required
-              autocomplete="username"
-              placeholder="IDを入力"
-              class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label for="login-password" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-            パスワード
-          </label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
-              <i data-lucide="lock" class="w-4 h-4"></i>
-            </span>
-            <input
-              type="password"
-              id="login-password"
-              required
-              autocomplete="current-password"
-              placeholder="パスワードを入力"
-              class="w-full pl-10 pr-10 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
-            />
-            <button type="button" id="toggle-login-pw" aria-label="パスワード表示切替" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer">
-              <i data-lucide="eye" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-
-        <div id="login-error" class="hidden bg-red-950/70 border border-red-500/50 text-red-300 p-3 rounded-xl text-xs font-medium flex items-center gap-2">
-          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-red-400"></i>
-          <span>IDまたはパスワードが正しくありません。</span>
-        </div>
-
-        <button
-          type="submit"
-          id="login-submit-btn"
-          class="w-full py-3 px-4 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl shadow-lg shadow-sky-950/50 transition flex items-center justify-center gap-2 text-sm cursor-pointer"
-        >
-          <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>システムへログイン</span>
-        </button>
-      </form>
+    <div id="userHeader" class="row hidden">
+      <span id="currentUserBadge" class="muted"></span>
+      <button id="btnReconnect" type="button">再接続</button>
+      <button id="btnLogout" type="button" class="danger">ログアウト</button>
     </div>
-  </div>
+  </header>
 
-  <!-- ==================== 2. メインダッシュボード画面 ==================== -->
-  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+  <main class="container">
+    <!-- ログイン画面 -->
+    <section id="loginView" class="card login-box">
+      <h2 style="margin-top:0;">ログイン</h2>
+      <p class="muted">ページを開くと自動でFirebase Realtime Databaseへ接続し、全データを同期します。</p>
+      <!-- form送信によるページリロードを完全防止 -->
+      <div class="field">
+        <label for="loginId">ユーザーID（例: C03）</label>
+        <input id="loginId" type="text" autocomplete="username" placeholder="C03" />
+      </div>
+      <div class="field">
+        <label for="loginPass">パスワード</label>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="パスワードを入力" />
+      </div>
+      <button id="btnLogin" type="button" class="primary" style="width:100%;">ログイン</button>
+      <div id="loginFeedback"></div>
+    </section>
 
-    <!-- トップナビゲーションバー -->
-    <header class="bg-slate-900/95 backdrop-blur-md text-slate-100 border-b border-slate-800 z-30 sticky top-0">
-      <div class="flex items-center justify-between px-4 lg:px-6 h-16">
-        <!-- 左側：ハンバーガー（モバイル）＆ロゴ -->
-        <div class="flex items-center gap-3">
-          <button type="button" id="mobile-menu-btn" aria-label="メニューを開く" class="lg:hidden p-2 rounded-xl hover:bg-slate-800 transition cursor-pointer">
-            <i data-lucide="menu" class="w-5 h-5"></i>
-          </button>
-          <div id="brand-home-btn" class="flex items-center gap-2.5 cursor-pointer">
-            <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-center">
-              <i data-lucide="shield" class="w-5 h-5 text-sky-400"></i>
-            </div>
-            <div>
-              <span class="font-bold tracking-wider text-base block leading-tight text-white">SYNDICATE</span>
-              <span class="text-[10px] tracking-widest text-sky-400 block leading-tight">OPERATIONS</span>
-            </div>
-          </div>
-        </div>
+    <!-- メイン画面 -->
+    <section id="portalView" class="hidden">
+      <div id="deptBanner" class="card"></div>
 
-        <!-- 右側：クラウド同期ステータス・サウンド・通知ベル・ユーザー情報・ログアウト -->
-        <div class="flex items-center gap-2 sm:gap-2.5">
-          <!-- Firebase Realtime Database 設定ボタン -->
-          <button
-            type="button"
-            id="open-fb-header-btn"
-            title="Firebase Realtime Database 設定"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
-          >
-            <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-            <span id="header-sync-text" class="hidden md:inline text-slate-200">ローカル動作中</span>
-            <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
-          </button>
-
-          <!-- サウンドON/OFF切替 -->
-          <button
-            type="button"
-            id="sound-toggle-btn"
-            title="通知音のON/OFF切替"
-            class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
-          >
-            <i data-lucide="volume-2" class="w-4 h-4 text-sky-400"></i>
-          </button>
-
-          <!-- 任務通知ベル＆履歴ドロップダウン -->
-          <div class="relative" id="notif-bell-wrapper">
-            <button
-              type="button"
-              id="notif-bell-btn"
-              title="任務通知履歴・ブラウザ通知設定"
-              class="relative p-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
-            >
-              <i data-lucide="bell" class="w-4 h-4 text-sky-400"></i>
-              <span id="notif-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
-            </button>
-
-            <!-- 通知ドロップダウンパネル -->
-            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-slate-900 text-slate-200 rounded-2xl shadow-2xl border border-slate-700 overflow-hidden z-50">
-              <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-                <span class="text-xs font-bold flex items-center gap-1.5 text-slate-100">
-                  <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-sky-400"></i>
-                  <span>任務アラーム通知</span>
-                </span>
-                <button
-                  type="button"
-                  id="enable-browser-notif-btn"
-                  class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition cursor-pointer"
-                >
-                  ブラウザ通知を許可
-                </button>
-              </div>
-              <div id="notif-history-list" class="max-h-72 overflow-y-auto divide-y divide-slate-800"></div>
-              <div class="px-4 py-2 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-[11px]">
-                <span id="browser-notif-status" class="text-slate-400">通知状態: 確認中</span>
-                <button type="button" id="clear-notif-history-btn" class="text-slate-400 hover:text-rose-400 font-semibold cursor-pointer">履歴クリア</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- プロフィール表示名変更ボタン -->
-          <button
-            type="button"
-            id="open-profile-header-btn"
-            title="表示名を変更する"
-            class="flex items-center gap-2.5 bg-slate-800/90 hover:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 transition cursor-pointer text-left"
-          >
-            <div class="w-7 h-7 rounded-full bg-sky-500/20 flex items-center justify-center text-xs font-bold text-sky-300 border border-sky-400/30 shrink-0">
-              <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
-            </div>
-            <div class="text-xs leading-tight pr-1">
-              <div class="flex items-center gap-1.5">
-                <span id="header-user-name" class="font-bold text-slate-100 truncate max-w-[90px] sm:max-w-[140px]">C03</span>
-                <i data-lucide="pencil" class="w-3 h-3 text-sky-400 shrink-0"></i>
-              </div>
-              <span id="header-user-meta" class="text-[10px] text-slate-400 block">ID: C03 / 上層部</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            id="logout-btn"
-            class="px-3 py-1.5 bg-slate-800 hover:bg-rose-600/80 border border-slate-700 hover:border-rose-500 rounded-xl text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">ログアウト</span>
-          </button>
-        </div>
+      <div class="tabs">
+        <button id="tabOverview" type="button" class="tab-btn active" data-tab="overview">部署・メンバー</button>
+        <button id="tabCalendar" type="button" class="tab-btn" data-tab="calendar">予定・任務割当</button>
+        <button id="tabTasks" type="button" class="tab-btn" data-tab="tasks">個人タスクリスト</button>
+        <button id="tabChat" type="button" class="tab-btn" data-tab="chat">リアルタイム通信</button>
+        <button id="tabAdmin" type="button" class="tab-btn hidden" data-tab="admin">管理者設定</button>
       </div>
 
-      <!-- サブステータスバー -->
-      <div class="bg-slate-950/90 px-4 lg:px-6 py-1.5 text-xs text-slate-300 flex items-center justify-between border-t border-slate-800/80">
-        <div class="flex items-center gap-2 truncate">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-          <span id="status-banner-text" class="truncate">Logged in as: C03（ID: C03 / 上層部）</span>
-        </div>
-        <span id="current-date-display" class="text-[11px] text-slate-400 hidden sm:inline shrink-0"></span>
-      </div>
-    </header>
-
-    <!-- メインコンテンツエリア（サイドバー ＋ ビュー） -->
-    <div class="flex-1 flex relative">
-
-      <!-- モバイル用オーバーレイ -->
-      <div id="sidebar-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-20 hidden lg:hidden"></div>
-
-      <!-- サイドバーナビゲーション -->
-      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-slate-900 border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col pt-16 lg:pt-0">
-        <div class="p-4 flex-1 overflow-y-auto space-y-1">
-          <div class="px-3 py-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-            メインメニュー
-          </div>
-
-          <button type="button" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-            <span>ダッシュボード</span>
-          </button>
-
-          <!-- C03専用：メンテナンス -->
-          <button type="button" id="nav-maintenance" data-nav="maintenance" class="nav-item hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
-            <span class="flex items-center gap-3">
-              <i data-lucide="settings" class="w-4 h-4 shrink-0 text-amber-400"></i>
-              <span>メンテナンス</span>
-            </span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">ADMIN</span>
-          </button>
-
-          <button type="button" data-nav="calendar" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
-            <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
-            <span>任務・業務カレンダー</span>
-          </button>
-
-          <button type="button" data-nav="comms" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
-            <span class="flex items-center gap-3">
-              <i data-lucide="message-square" class="w-4 h-4 text-sky-400 shrink-0"></i>
-              <span>全員連絡（チャット）</span>
-            </span>
-            <span id="comms-count-pill" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">0</span>
-          </button>
-
-          <!-- 部署ページグループ -->
-          <div class="pt-4 pb-1 px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-            <span>部隊ページ</span>
-            <span id="dept-access-badge" class="text-[10px] font-normal text-slate-400"></span>
-          </div>
-
-          <div id="dept-nav-list" class="space-y-1">
-            <button type="button" id="nav-combat" data-nav="combat" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
-              <span class="flex items-center gap-3">
-                <i data-lucide="swords" class="w-4 h-4 text-rose-400 shrink-0"></i>
-                <span>戦闘部隊</span>
-              </span>
-              <span class="lock-icon hidden text-slate-500"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
-            </button>
-
-            <button type="button" id="nav-intel" data-nav="intel" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
-              <span class="flex items-center gap-3">
-                <i data-lucide="eye" class="w-4 h-4 text-indigo-400 shrink-0"></i>
-                <span>諜報部隊</span>
-              </span>
-              <span class="lock-icon hidden text-slate-500"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
-            </button>
-
-            <button type="button" id="nav-tech" data-nav="tech" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition text-left cursor-pointer">
-              <span class="flex items-center gap-3">
-                <i data-lucide="cpu" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                <span>技術部隊</span>
-              </span>
-              <span class="lock-icon hidden text-slate-500"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
-            </button>
-          </div>
-        </div>
-
-        <!-- サイドバー下部：表示名変更ボタン＆現在の権限 -->
-        <div class="p-4 border-t border-slate-800 bg-slate-950/60 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-400">現在の権限</span>
-            <span id="sidebar-role-text" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-sky-600/30 text-sky-300 border border-sky-500/30">上層部</span>
-          </div>
-          <button
-            type="button"
-            id="open-profile-sidebar-btn"
-            class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <i data-lucide="user-pen" class="w-3.5 h-3.5 text-sky-400"></i>
-            <span>表示名（コードネーム）変更</span>
-          </button>
-        </div>
-      </aside>
-
-      <!-- 右側メインビューコンテナ -->
-      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-
-        <!-- ==================== VIEW 1: ダッシュボード ==================== -->
-        <section id="view-dashboard" class="view-section space-y-6">
-          <div class="bg-gradient-to-r from-slate-900 via-[#122645] to-slate-900 rounded-2xl p-6 text-white border border-slate-800 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 id="welcome-heading" class="text-xl sm:text-2xl font-bold text-slate-100">ようこそ、C03</h2>
-              <p id="welcome-subtext" class="text-sky-300/80 text-sm mt-1">ログインID: C03 / 所属・権限: 上層部</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="dash-profile-btn" class="px-3.5 py-2 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="user-pen" class="w-4 h-4 text-sky-400"></i>
-                <span>名前を変更</span>
-              </button>
-              <button type="button" id="dash-comms-btn" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 rounded-xl text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-                <i data-lucide="message-square" class="w-4 h-4"></i>
-                <span>全員連絡へ</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 自分への個人任務サマリー -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-slate-100 flex items-center gap-2">
-                <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-400"></i>
-                <span>あなた宛ての個人任務リスト</span>
-              </h3>
-              <span id="dashboard-my-task-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0 件</span>
-            </div>
-            <div id="dashboard-my-tasks" class="space-y-2"></div>
-          </div>
-
-          <!-- アクセス可能な部署カード一覧 -->
-          <div>
-            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">所属・閲覧可能部隊ページ</h3>
-            <div id="dashboard-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
-          </div>
-
-          <!-- 直近の予定プレビュー -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-5">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-slate-100 flex items-center gap-2">
-                <i data-lucide="calendar-clock" class="w-5 h-5 text-sky-400"></i>
-                <span>直近のスケジュール・任務日</span>
-              </h3>
-              <button type="button" id="dash-calendar-link" class="text-xs font-semibold text-sky-400 hover:underline cursor-pointer">
-                カレンダーを開く →
-              </button>
-            </div>
-            <div id="dashboard-upcoming-events" class="divide-y divide-slate-800"></div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 2: メンテナンス（C03専用） ==================== -->
-        <section id="view-maintenance" class="view-section hidden space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1">
-                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
-                <span>管理者専用エリア (ID: C03)</span>
-              </div>
-              <h2 class="text-2xl font-bold text-slate-100">システムメンテナンス・アカウント管理</h2>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="open-fb-maint-btn" class="px-3.5 py-2 bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="cloud-cog" class="w-3.5 h-3.5"></i>
-                <span>Firebase Realtime Database 設定</span>
-              </button>
-              <button type="button" id="reset-local-data-btn" class="px-3.5 py-2 bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span>ローカルデータをリセット</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- ユーザー管理メインカード -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between">
-              <h3 class="font-bold text-slate-100 text-sm uppercase tracking-wider flex items-center gap-2">
-                <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
-                <span>アカウント・名前・権限管理</span>
-              </h3>
-              <span id="user-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">1 名</span>
-            </div>
-
-            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <!-- 左カラム：新規アカウント追加フォーム (4cols) -->
-              <div class="lg:col-span-4 bg-slate-950/70 p-5 rounded-2xl border border-slate-800 h-fit">
-                <h4 class="font-bold text-slate-100 text-sm mb-4 flex items-center gap-2">
-                  <i data-lucide="user-plus" class="w-4 h-4 text-sky-400"></i>
-                  <span>新規アカウント登録</span>
-                </h4>
-                <form id="add-user-form" class="space-y-3.5">
-                  <div>
-                    <label class="block text-xs font-bold text-slate-400 mb-1">ログイン ID（半角英数字推奨）</label>
-                    <input
-                      type="text"
-                      id="new-user-id"
-                      required
-                      placeholder="例: B05"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-400 mb-1">表示名（コードネーム / 氏名）</label>
-                    <input
-                      type="text"
-                      id="new-user-name"
-                      required
-                      placeholder="例: ハヤブサ"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-400 mb-1">パスワード</label>
-                    <input
-                      type="text"
-                      id="new-user-pw"
-                      required
-                      placeholder="ログイン用パスワード"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-400 mb-1">所属部署 / 役職</label>
-                    <select
-                      id="new-user-role"
-                      class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    >
-                      <option value="戦闘部隊">戦闘部隊</option>
-                      <option value="諜報部隊">諜報部隊</option>
-                      <option value="技術部隊">技術部隊</option>
-                      <option value="上層部">上層部（全部署閲覧・任務作成可）</option>
-                    </select>
-                  </div>
-                  <button
-                    type="submit"
-                    class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
-                  >
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span>アカウントを追加</span>
-                  </button>
-                </form>
-              </div>
-
-              <!-- 右カラム：登録済みユーザー一覧テーブル (8cols) -->
-              <div class="lg:col-span-8">
-                <div class="overflow-x-auto border border-slate-800 rounded-2xl">
-                  <table class="w-full text-left border-collapse">
-                    <thead>
-                      <tr class="bg-slate-950/80 border-b border-slate-800 text-xs font-bold text-slate-400 uppercase">
-                        <th class="py-3 px-4">ログインID</th>
-                        <th class="py-3 px-4">表示名（編集可）</th>
-                        <th class="py-3 px-4">パスワード（編集可）</th>
-                        <th class="py-3 px-4">所属 / 権限</th>
-                        <th class="py-3 px-4 text-right">操作</th>
-                      </tr>
-                    </thead>
-                    <tbody id="user-table-body" class="divide-y divide-slate-800 text-sm"></tbody>
-                  </table>
-                </div>
-
-                <div class="mt-4 bg-sky-950/40 border border-sky-500/20 rounded-2xl p-4 text-xs text-slate-300 space-y-1">
-                  <div class="font-bold text-sky-400 flex items-center gap-1.5">
-                    <i data-lucide="info" class="w-4 h-4"></i>
-                    <span>運用ルール（Firebase Realtime Database `/portal/users` 同期）</span>
-                  </div>
-                  <p class="text-slate-400 leading-relaxed">
-                    ・接続中は <code class="text-sky-300">/portal/users</code> とリアルタイム同期され、表示名・パスワード・所属部署の変更が全端末に反映されます。<br>
-                    ・任務の担当者選択や「全員連絡（チャット）」での投稿者名には、設定された<strong class="text-slate-200">表示名</strong>が使用されます。
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 3: 部署ページ（個人任務リスト＆部隊情報） ==================== -->
-        <section id="view-department" class="view-section hidden space-y-6">
-          <!-- 部署ヘッダーバナー -->
-          <div id="dept-banner" class="rounded-2xl p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden">
-            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div id="dept-icon-box" class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0"></div>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span id="dept-code" class="text-xs font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-black/40">UNIT-01</span>
-                    <span id="dept-member-badge" class="text-xs bg-white/15 px-2 py-0.5 rounded">隊員数: - 名</span>
-                  </div>
-                  <h2 id="dept-title" class="text-2xl sm:text-3xl font-bold mt-1">戦闘部隊</h2>
-                </div>
-              </div>
-              <div class="flex flex-col sm:items-end gap-1.5 text-xs">
-                <div class="bg-black/40 px-3 py-1.5 rounded-xl border border-white/15">
-                  閲覧者: <strong id="dept-viewer-name">-</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 個人任務リストセクション -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 id="dept-task-section-title" class="font-bold text-slate-100 flex items-center gap-2">
-                  <i data-lucide="list-checks" class="w-5 h-5 text-sky-400"></i>
-                  <span>個人任務リスト（割り当てられた行動指示）</span>
-                </h3>
-                <p id="dept-task-section-sub" class="text-xs text-slate-400 mt-0.5">
-                  カレンダーの任務日からあなた宛てに配信された行動予定のみ表示されます。
-                </p>
-              </div>
-
-              <!-- 上層部専用：表示切り替えタブ -->
-              <div id="dept-upper-filter-box" class="hidden bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center text-xs font-semibold">
-                <button
-                  type="button"
-                  id="tab-dept-mine"
-                  class="px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer"
-                >
-                  自分宛てのみ
-                </button>
-                <button
-                  type="button"
-                  id="tab-dept-all"
-                  class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer"
-                >
-                  部隊全員の割り当て
-                </button>
-              </div>
-            </div>
-
-            <div class="p-6">
-              <div id="dept-personal-tasks-list" class="space-y-3"></div>
-            </div>
-          </div>
-
-          <!-- 所属隊員メンバー一覧カード -->
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-6">
-            <h3 class="font-bold text-slate-100 text-sm uppercase tracking-wider mb-4 flex items-center gap-2">
-              <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
-              <span id="dept-roster-heading">所属隊員名簿</span>
-            </h3>
-            <div id="dept-roster-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 4: カレンダー（任務日＆個別行動指示割り当て） ==================== -->
-        <section id="view-calendar" class="view-section hidden space-y-6">
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
-            <div class="p-5 sm:p-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 class="text-xl font-bold text-slate-100 flex items-center gap-2">
-                  <i data-lucide="calendar" class="w-5 h-5 text-sky-400"></i>
-                  <span>作戦・任務スケジュールカレンダー</span>
-                </h2>
-                <p class="text-xs text-slate-400 mt-1">
-                  予定（任務の日）をクリックすると詳細と「誰が・何時に・どこで・何をするか」の行動指示を確認できます。
-                </p>
-              </div>
-              <div id="calendar-action-area"></div>
-            </div>
-
-            <div class="px-5 py-3 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <button type="button" id="prev-month-btn" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-slate-200 transition cursor-pointer" title="前月">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <button type="button" id="today-month-btn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-slate-200 transition cursor-pointer">
-                  今月
-                </button>
-                <button type="button" id="next-month-btn" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-slate-200 transition cursor-pointer" title="翌月">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-              </div>
-              <h3 id="calendar-month-label" class="text-lg font-bold text-slate-100">2026年 12月</h3>
-              <div class="hidden sm:flex items-center gap-3 text-xs text-slate-400">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>全体</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>戦闘</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>諜報</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>技術</span>
-              </div>
-            </div>
-
-            <div class="p-4 sm:p-6">
-              <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-400 pb-2 border-b border-slate-800">
-                <div class="text-rose-400">日</div>
-                <div>月</div>
-                <div>火</div>
-                <div>水</div>
-                <div>木</div>
-                <div>金</div>
-                <div class="text-sky-400">土</div>
-              </div>
-              <div id="calendar-grid" class="grid grid-cols-7 border-l border-t border-slate-800 mt-1"></div>
-            </div>
-          </div>
-
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-5 sm:p-6">
-            <h3 id="month-events-heading" class="font-bold text-slate-100 mb-4 flex items-center gap-2">
-              <i data-lucide="list" class="w-4 h-4 text-sky-400"></i>
-              <span>今月の任務・予定一覧</span>
-            </h3>
-            <div id="month-events-list" class="space-y-3"></div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 5: 全員連絡（Firebaseリアルタイムチャット） ==================== -->
-        <section id="view-comms" class="view-section hidden space-y-5">
-          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col">
-            <div class="px-6 py-4 bg-gradient-to-r from-slate-900 via-[#122645] to-slate-900 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg sm:text-xl font-bold text-slate-100 flex items-center gap-2">
-                  <i data-lucide="radio" class="w-5 h-5 text-sky-400"></i>
-                  <span>全員連絡（統合通信チャンネル）</span>
-                </h2>
-                <p class="text-xs text-slate-400 mt-0.5">
-                  全メンバーが双方向で連絡・共有できるリアルタイム掲示板チャットです（<code class="text-sky-300">/portal/messages</code>）。
-                </p>
-              </div>
-              <div class="text-xs bg-slate-950/80 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700 shrink-0">
-                発信者名: <strong id="comms-sender-preview" class="text-sky-300">-</strong>
-              </div>
-            </div>
-
-            <div id="comms-pinned-area" class="hidden bg-amber-950/40 border-b border-amber-500/30 px-6 py-3.5 space-y-2">
-              <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                <i data-lucide="pin" class="w-3.5 h-3.5"></i>
-                <span>重要通達（ピン留め）</span>
-              </div>
-              <div id="comms-pinned-list" class="space-y-2"></div>
-            </div>
-
-            <div id="comms-messages-container" class="p-5 sm:p-6 space-y-4 max-h-[520px] overflow-y-auto bg-slate-950/60"></div>
-
-            <form id="comms-form" class="p-4 sm:p-5 bg-slate-900 border-t border-slate-800">
-              <div class="flex flex-col sm:flex-row gap-3">
-                <div class="sm:w-36 shrink-0">
-                  <select
-                    id="comms-category"
-                    class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs font-bold text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  >
-                    <option value="一般連絡">💬 一般連絡</option>
-                    <option value="作戦報告">📋 作戦報告</option>
-                    <option value="質問・確認">❓ 質問・確認</option>
-                    <option value="緊急共有">🚨 緊急共有</option>
-                  </select>
-                </div>
-                <div class="flex-1 flex gap-2">
-                  <input
-                    type="text"
-                    id="comms-input"
-                    required
-                    placeholder="全メンバーへメッセージを入力...（Enterで送信）"
-                    class="flex-1 px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
-                  <button
-                    type="submit"
-                    class="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl text-xs transition flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer"
-                  >
-                    <i data-lucide="send" class="w-4 h-4"></i>
-                    <span>送信</span>
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </section>
-
-      </main>
-    </div>
-  </div>
-
-  <!-- ==================== 3. 予定・任務日 新規追加モーダル（上層部専用） ==================== -->
-  <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
-    <div class="bg-slate-900 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-700">
-      <div class="bg-slate-950 px-6 py-4 text-white flex items-center justify-between border-b border-slate-800">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="calendar-plus" class="w-5 h-5 text-sky-400"></i>
-          <span>新規スケジュール・任務日追加</span>
-        </h3>
-        <button type="button" id="close-event-modal-btn" class="text-slate-400 hover:text-white transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="add-event-form" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">日付</label>
-          <input
-            type="date"
-            id="event-date"
-            required
-            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">任務・予定タイトル</label>
-          <input
-            type="text"
-            id="event-title"
-            required
-            placeholder="例: 第3地区 合同偵察・制圧作戦"
-            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">主担当部署</label>
-          <select
-            id="event-target"
-            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          >
-            <option value="全体">全体（全部署共通）</option>
+      <!-- タブ1: 部署・メンバー -->
+      <div id="panel-overview" class="tab-panel card">
+        <h3 style="margin-top:0;">部署・所属メンバー一覧</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <label for="deptFilter" class="muted">表示部署:</label>
+          <select id="deptFilter" style="max-width:220px;">
+            <option value="ALL">全部署（戦闘部隊・情報部隊・技術部隊・上層部）</option>
             <option value="戦闘部隊">戦闘部隊</option>
-            <option value="諜報部隊">諜報部隊</option>
+            <option value="情報部隊">情報部隊</option>
             <option value="技術部隊">技術部隊</option>
             <option value="上層部">上層部</option>
           </select>
         </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1">作戦概要・全体メモ（任意）</label>
-          <textarea
-            id="event-desc"
-            rows="2"
-            placeholder="全体向けの注意事項など（個別割り当ては登録後に設定できます）"
-            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          ></textarea>
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            id="cancel-event-modal-btn"
-            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition cursor-pointer"
-          >
-            キャンセル
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold transition shadow-sm cursor-pointer"
-          >
-            登録して個別行動を設定 →
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== 4. 任務日詳細＆「誰が・何時に・どこで・何をするか」管理モーダル ==================== -->
-  <div id="mission-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-slate-900 rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-700 my-auto max-h-[92vh] flex flex-col">
-      <div class="bg-slate-950 px-6 py-4 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
-        <div class="min-w-0 pr-3">
-          <div class="flex items-center gap-2 text-xs text-sky-300">
-            <span id="md-date" class="font-mono font-bold bg-slate-800 px-2 py-0.5 rounded border border-slate-700">2026-12-10</span>
-            <span id="md-target" class="font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">全体</span>
-          </div>
-          <h3 id="md-title" class="font-bold text-lg truncate mt-1 text-slate-100">任務タイトル</h3>
-        </div>
-        <button type="button" id="close-md-top-btn" class="text-slate-400 hover:text-white transition p-1 cursor-pointer shrink-0">
-          <i data-lucide="x" class="w-6 h-6"></i>
-        </button>
-      </div>
-
-      <div class="p-6 overflow-y-auto space-y-6 flex-1">
-        <div id="md-desc-box" class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300"></div>
-
-        <!-- 上層部専用：個別行動指示の追加・編集フォーム -->
-        <div id="md-upper-editor" class="hidden bg-sky-950/30 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h4 id="md-form-heading" class="font-bold text-sm text-sky-300 flex items-center gap-2">
-              <i data-lucide="user-plus" class="w-4 h-4"></i>
-              <span>個別行動リストを追加（隊員の部隊ページへ自動配信）</span>
-            </h4>
-            <button
-              type="button"
-              id="md-cancel-edit-btn"
-              class="hidden text-xs font-semibold text-slate-400 hover:text-slate-200 underline cursor-pointer"
-            >
-              編集をキャンセル
-            </button>
-          </div>
-
-          <form id="assignment-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <input type="hidden" id="assign-edit-id" value="" />
-
-            <div class="sm:col-span-5">
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">誰が（担当者・表示名）</label>
-              <select
-                id="assign-user-id"
-                required
-                class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              ></select>
-            </div>
-
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">何時に（開始時刻 HH:MM）</label>
-              <input
-                type="time"
-                id="assign-time"
-                required
-                class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs font-mono text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </div>
-
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">どこで（場所）</label>
-              <input
-                type="text"
-                id="assign-location"
-                required
-                placeholder="例: 第3エリア・北ゲート"
-                class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </div>
-
-            <div class="sm:col-span-9">
-              <label class="block text-[11px] font-bold text-slate-400 mb-1">何をするか（具体的な任務・行動内容）</label>
-              <input
-                type="text"
-                id="assign-action"
-                required
-                placeholder="例: 監視ドローンの展開と通信状況のモニタリング"
-                class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </div>
-
-            <div class="sm:col-span-3 flex items-end">
-              <button
-                type="submit"
-                id="assign-submit-btn"
-                class="w-full py-2 px-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1 shadow-sm cursor-pointer"
-              >
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>リスト追加</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="font-bold text-sm text-slate-100 flex items-center gap-2">
-              <i data-lucide="clipboard-list" class="w-4 h-4 text-sky-400"></i>
-              <span>この日の個別行動リスト（誰が・何時に・どこで・何をするか）</span>
-            </h4>
-            <span id="md-assign-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 件</span>
-          </div>
-
-          <div id="md-assignments-list" class="space-y-2.5"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>表示名</th>
+                <th>所属部署</th>
+                <th>権限</th>
+              </tr>
+            </thead>
+            <tbody id="memberTableBody"></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between shrink-0">
-        <div id="md-delete-event-area"></div>
-        <button
-          type="button"
-          id="close-md-bottom-btn"
-          class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition cursor-pointer"
-        >
-          閉じる
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 5. プロフィール（表示名変更）モーダル ==================== -->
-  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
-    <div class="bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-700">
-      <div class="bg-slate-950 px-6 py-4 text-white flex items-center justify-between border-b border-slate-800">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="user-pen" class="w-5 h-5 text-sky-400"></i>
-          <span>表示名（コードネーム）の設定</span>
-        </h3>
-        <button type="button" id="close-profile-modal-btn" class="text-slate-400 hover:text-white transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="profile-form" class="p-6 space-y-4">
-        <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800 text-xs text-slate-400 space-y-1">
-          <div>ログインID: <strong id="prof-readonly-id" class="font-mono text-slate-200">C03</strong></div>
-          <div>所属部署: <strong id="prof-readonly-role" class="text-slate-200">上層部</strong></div>
-        </div>
-
-        <div>
-          <label for="prof-display-name" class="block text-xs font-bold text-slate-400 mb-1.5">
-            表示名（任務割り当て・全員連絡で使用する名前）
-          </label>
-          <input
-            type="text"
-            id="prof-display-name"
-            required
-            maxlength="24"
-            placeholder="例: ゼロ / 佐藤 健太"
-            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm font-medium text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          />
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            id="cancel-profile-modal-btn"
-            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition cursor-pointer"
-          >
-            キャンセル
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold transition shadow-sm cursor-pointer"
-          >
-            名前を保存する
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== 6. Firebase Realtime Database 設定モーダル ==================== -->
-  <div id="firebase-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-slate-900 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-700 my-auto">
-      <div class="bg-slate-950 px-6 py-4 text-white flex items-center justify-between border-b border-slate-800">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="cloud-cog" class="w-5 h-5 text-sky-400"></i>
-          <span>Firebase Realtime Database 設定</span>
-        </h3>
-        <button type="button" id="close-fb-modal-btn" class="text-slate-400 hover:text-white transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="firebase-config-form" class="p-6 space-y-4">
-        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-sky-400">接続ステータス（Realtime Database）</span>
-            <span id="fb-modal-status-badge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">ローカル動作中</span>
-          </div>
-          <p class="text-slate-400 leading-relaxed">
-            <code class="text-sky-300">firebaseConfig</code>（<code class="text-sky-300">databaseURL</code> 含む）を貼り付けるか、各項目を入力して接続すると <code class="text-sky-300">/portal/users</code>・<code class="text-sky-300">/portal/events</code>・<code class="text-sky-300">/portal/tasks</code>・<code class="text-sky-300">/portal/messages</code> がリアルタイム同期されます。
-          </p>
-        </div>
-
-        <div>
-          <label for="fb-config-input" class="block text-xs font-bold text-slate-400 mb-1.5">
-            firebaseConfig 一括貼り付け欄（JSON または JS オブジェクト）
-          </label>
-          <textarea
-            id="fb-config-input"
-            rows="6"
-            placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-project.firebaseapp.com",
-  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
-  "projectId": "your-project",
-  "storageBucket": "your-project.appspot.com",
-  "messagingSenderId": "1234567890",
-  "appId": "1:1234567890:web:abcdef"
-}'
-            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs font-mono text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          ></textarea>
-        </div>
-
-        <!-- 個別フィールド編集欄 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <!-- タブ2: 予定・任務割当 -->
+      <div id="panel-calendar" class="tab-panel card hidden">
+        <h3 style="margin-top:0;">予定・任務スケジュール</h3>
+        <div class="grid-2">
           <div>
-            <label for="fb-field-apikey" class="block text-[11px] font-bold text-slate-400 mb-1">apiKey</label>
-            <input type="text" id="fb-field-apikey" placeholder="AIzaSy..." class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg font-mono text-slate-100" />
+            <div class="field">
+              <label for="calDate">日付</label>
+              <input id="calDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="calDept">対象部署</label>
+              <select id="calDept">
+                <option value="技術部隊">技術部隊</option>
+                <option value="戦闘部隊">戦闘部隊</option>
+                <option value="情報部隊">情報部隊</option>
+                <option value="上層部">上層部</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calAssignee">担当者ID（任意・空欄可）</label>
+              <input id="calAssignee" type="text" placeholder="例: C03" />
+            </div>
+            <div class="field">
+              <label for="calTitle">予定・任務内容</label>
+              <input id="calTitle" type="text" placeholder="例: 通信網点検" />
+            </div>
+            <button id="btnAddEvent" type="button" class="primary">予定・任務を追加</button>
+            <div id="calFeedback"></div>
           </div>
           <div>
-            <label for="fb-field-projectid" class="block text-[11px] font-bold text-slate-400 mb-1">projectId</label>
-            <input type="text" id="fb-field-projectid" placeholder="your-project" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg font-mono text-slate-100" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="fb-field-dburl" class="block text-[11px] font-bold text-slate-400 mb-1">databaseURL</label>
-            <input type="text" id="fb-field-dburl" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg font-mono text-slate-100" />
-          </div>
-          <div>
-            <label for="fb-field-authdomain" class="block text-[11px] font-bold text-slate-400 mb-1">authDomain</label>
-            <input type="text" id="fb-field-authdomain" placeholder="your-project.firebaseapp.com" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg font-mono text-slate-100" />
-          </div>
-          <div>
-            <label for="fb-field-appid" class="block text-[11px] font-bold text-slate-400 mb-1">appId</label>
-            <input type="text" id="fb-field-appid" placeholder="1:123456:web:abc" class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg font-mono text-slate-100" />
+            <h4 style="margin-top:0;">登録済みスケジュール</h4>
+            <div id="eventList"></div>
           </div>
         </div>
+      </div>
 
-        <details class="text-xs text-slate-400 bg-slate-950/50 border border-slate-800 rounded-xl p-3">
-          <summary class="font-semibold text-slate-300 cursor-pointer">GitHub Pagesで全メンバーに自動接続させたい場合</summary>
-          <p class="mt-2 leading-relaxed">
-            <code class="text-sky-300">index.html</code> 内の <code class="text-sky-300">const DEFAULT_FIREBASE_CONFIG = null;</code> に直接設定オブジェクトを書き込むと、全メンバーが自動でRealtime Databaseへ接続します。
-          </p>
-        </details>
+      <!-- タブ3: 個人タスクリスト -->
+      <div id="panel-tasks" class="tab-panel card hidden">
+        <h3 style="margin-top:0;">個人タスクリスト</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <input id="taskInput" type="text" placeholder="新しいタスクを入力..." style="flex:1; min-width:200px;" />
+          <button id="btnAddTask" type="button" class="primary">追加</button>
+        </div>
+        <div id="taskList"></div>
+      </div>
 
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            id="disconnect-fb-btn"
-            class="px-3.5 py-2 bg-rose-950/60 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-xl text-xs font-semibold transition cursor-pointer"
-          >
-            ローカルモードへ戻す
-          </button>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              id="cancel-fb-modal-btn"
-              class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition cursor-pointer"
-            >
-              閉じる
-            </button>
-            <button
-              type="submit"
-              class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold transition shadow-sm cursor-pointer"
-            >
-              接続してリアルタイム同期開始
-            </button>
+      <!-- タブ4: リアルタイム通信 -->
+      <div id="panel-chat" class="tab-panel card hidden">
+        <h3 style="margin-top:0;">リアルタイム通信チャンネル</h3>
+        <div id="chatLog" class="chat-log"></div>
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="メッセージを入力..." style="flex:1; min-width:200px;" />
+          <button id="btnSendChat" type="button" class="primary">送信</button>
+        </div>
+      </div>
+
+      <!-- タブ5: 管理者設定 -->
+      <div id="panel-admin" class="tab-panel card hidden">
+        <h3 style="margin-top:0;">ユーザーID・表示名・部署・権限管理</h3>
+        <p class="muted">追加・変更したユーザーID、表示名、パスワード、所属部署はRealtime Database経由で全端末にリアルタイム同期されます。</p>
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label for="admUserId">ユーザーID</label>
+              <input id="admUserId" type="text" placeholder="例: T01" />
+            </div>
+            <div class="field">
+              <label for="admName">表示名（ID名・氏名）</label>
+              <input id="admName" type="text" placeholder="例: 技術メンバー01" />
+            </div>
+            <div class="field">
+              <label for="admPass">パスワード</label>
+              <input id="admPass" type="text" placeholder="パスワード" />
+            </div>
+            <div class="field">
+              <label for="admDept">所属部署</label>
+              <select id="admDept">
+                <option value="技術部隊">技術部隊</option>
+                <option value="戦闘部隊">戦闘部隊</option>
+                <option value="情報部隊">情報部隊</option>
+                <option value="上層部">上層部</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="admRole">権限</label>
+              <select id="admRole">
+                <option value="member">一般メンバー</option>
+                <option value="senior">上級スタッフ</option>
+                <option value="admin">管理者</option>
+              </select>
+            </div>
+            <button id="btnSaveUser" type="button" class="success">ユーザーを保存・同期</button>
+            <div id="adminFeedback"></div>
+          </div>
+          <div>
+            <h4 style="margin-top:0;">Firebase 接続情報（自動接続中）</h4>
+            <p class="muted">データベースURL: <span id="dbUrlDisplay"></span></p>
+            <p class="muted">同期パス: <code>/portal</code></p>
           </div>
         </div>
-      </form>
-    </div>
-  </div>
+      </div>
+    </section>
+  </main>
 
-  <!-- ==================== JavaScript ロジック（Firebase Realtime Database v11.6.1 + ローカルフォールバック） ==================== -->
+  <!-- Firebase Realtime Database (v11.6.1) 自動接続モジュール -->
   <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getDatabase,
       ref,
       set,
-      get,
+      push,
+      update,
       remove,
       onValue
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // ---------------------------------------------------------
-    // 0. GitHub Pages公開用：直接埋め込みFirebase設定（任意）
-    // ---------------------------------------------------------
-    const DEFAULT_FIREBASE_CONFIG = null;
-
-    // ---------------------------------------------------------
-    // 1. ストレージキーと初期データ定義（C03のみ初期登録・他は空）
-    // ---------------------------------------------------------
-    const STORAGE_KEY_USERS = 'syndicate_portal_users_v2';
-    const STORAGE_KEY_EVENTS = 'syndicate_portal_events_v2';
-    const STORAGE_KEY_TASKS = 'syndicate_portal_tasks_v2';
-    const STORAGE_KEY_MESSAGES = 'syndicate_portal_messages_v2';
-    const STORAGE_KEY_SESSION = 'syndicate_portal_session_v2';
-    const STORAGE_KEY_NOTIFIED = 'syndicate_portal_notified_v2';
-    const STORAGE_KEY_FB_CONFIG = 'syndicate_portal_firebase_config_v2';
-
-    const MASTER_ADMIN_USER = {
-      id: 'C03',
-      name: 'C03',
-      password: 'koiso3150',
-      role: '上層部',
-      isMaster: true
+    // 必要に応じてご自身のFirebaseプロジェクト設定に差し替えてください
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBC34TeEsT6ZK3cniX3-TMkJLbXp9a8juY",
+      authDomain: "iodasgjheilquroawjgp.firebaseapp.com",
+      databaseURL: "https://iodasgjheilquroawjgp-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "iodasgjheilquroawjgp",
+      storageBucket: "iodasgjheilquroawjgp.firebasestorage.app",
+      messagingSenderId: "697415735690",
+      appId: "1:697415735690:web:51843159d6446cd9419073"
     };
 
-    let users = [];
-    let events = [];
-    let tasks = [];
-    let messages = [];
-    let currentUser = null;
-    let currentView = 'dashboard';
-    let calendarDate = new Date();
-    let activeMissionEventId = null;
-    let deptTaskFilter = 'mine';
-
-    // 通知管理ステート
-    let notifiedRecord = {};
-    let notificationHistory = [];
-    let unreadNotifCount = 0;
-    let soundEnabled = true;
-    let missionTimerId = null;
-
-    // Firebase Realtime Database ステート
-    let isFirebaseConnected = false;
-    let fbApp = null;
-    let fbDb = null;
-    let fbAuth = null;
-    let fbUnsubscribers = [];
-
-    // ---------------------------------------------------------
-    // 2. ユーティリティ関数
-    // ---------------------------------------------------------
-    function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatNowTimestamp() {
-      const now = new Date();
-      const mo = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const h = String(now.getHours()).padStart(2, '0');
-      const mi = String(now.getMinutes()).padStart(2, '0');
-      return `${mo}/${d} ${h}:${mi}`;
-    }
-
-    function isMasterAdmin(user) {
-      return Boolean(user && user.id === 'C03');
-    }
-
-    function isUpperManagement(user) {
-      return Boolean(user && (user.role === '上層部' || user.id === 'C03'));
-    }
-
-    function canAccessDepartment(user, deptName) {
-      if (!user) return false;
-      if (isUpperManagement(user)) return true;
-      return user.role === deptName;
-    }
-
-    function getUserById(userId) {
-      return users.find(u => u.id === userId) || { id: userId, name: userId, role: '不明' };
-    }
-
-    function getRoleBadgeClass(role) {
-      switch (role) {
-        case '上層部':
-          return 'bg-sky-500/20 text-sky-300 border-sky-500/30';
-        case '戦闘部隊':
-          return 'bg-rose-500/20 text-rose-300 border-rose-500/30';
-        case '諜報部隊':
-          return 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30';
-        case '技術部隊':
-          return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-        case '全体':
-          return 'bg-slate-700/80 text-slate-200 border-slate-600';
-        default:
-          return 'bg-slate-800 text-slate-300 border-slate-700';
+    const DEPARTMENTS = ["戦闘部隊", "情報部隊", "技術部隊", "上層部"];
+    const DEFAULT_USERS = {
+      C03: {
+        id: "C03",
+        name: "C03（管理者）",
+        password: "koiso3150",
+        department: "技術部隊", // 技術部隊に所属
+        role: "admin",          // 全4部署を閲覧・管理できる管理者権限は維持
+        canViewAllDepts: true
       }
+    };
+
+    const state = {
+      currentUser: null,
+      activeTab: "overview",
+      users: { ...DEFAULT_USERS },
+      events: {},
+      tasks: {},
+      messages: {},
+      db: null,
+      connected: false
+    };
+
+    document.getElementById("dbUrlDisplay").textContent = DEFAULT_FIREBASE_CONFIG.databaseURL;
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      dot.className = "dot" + (mode === "ok" ? " ok" : mode === "err" ? " err" : "");
+      label.textContent = text;
     }
 
-    function getTargetDotClass(target) {
-      switch (target) {
-        case '戦闘部隊':
-          return 'bg-rose-600 text-white';
-        case '諜報部隊':
-          return 'bg-indigo-600 text-white';
-        case '技術部隊':
-          return 'bg-emerald-600 text-white';
-        case '上層部':
-          return 'bg-amber-600 text-white';
-        default:
-          return 'bg-sky-600 text-white';
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showFeedback(elId, message, isError = false) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!message) {
+        el.innerHTML = "";
+        return;
       }
+      el.innerHTML = `<div class="${isError ? "msg-error" : "msg-ok"}">${escapeHtml(message)}</div>`;
     }
 
-    function refreshIconsSafe() {
+    // ページを開いたときに自動でFirebase Realtime Databaseへ接続
+    function connectRealtimeDatabase() {
+      setSyncStatus("warn", "Firebase 自動接続中...");
       try {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
-      } catch (_) {}
-    }
+        const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "portal-auto-" + Date.now());
+        const db = getDatabase(app);
+        state.db = db;
 
-    // ---------------------------------------------------------
-    // 3. ローカルデータ読み書き（エラー耐性・C03常時保証）
-    // ---------------------------------------------------------
-    function ensureMasterAdminExists() {
-      if (!Array.isArray(users)) users = [];
-      const masterIdx = users.findIndex(u => u && u.id === 'C03');
-      if (masterIdx === -1) {
-        users.unshift({ ...MASTER_ADMIN_USER });
-      } else {
-        users[masterIdx] = {
-          ...MASTER_ADMIN_USER,
-          ...users[masterIdx],
-          id: 'C03',
-          password: users[masterIdx].password || 'koiso3150',
-          name: users[masterIdx].name || 'C03',
-          role: '上層部',
-          isMaster: true
-        };
-      }
-      users.forEach(u => {
-        if (u && !u.name) u.name = u.id;
-      });
-    }
-
-    function loadLocalData() {
-      try {
-        const savedUsers = localStorage.getItem(STORAGE_KEY_USERS);
-        users = savedUsers ? JSON.parse(savedUsers) : [{ ...MASTER_ADMIN_USER }];
-        if (!Array.isArray(users)) users = [{ ...MASTER_ADMIN_USER }];
-        ensureMasterAdminExists();
-
-        const savedEvents = localStorage.getItem(STORAGE_KEY_EVENTS);
-        events = savedEvents ? JSON.parse(savedEvents) : [];
-        if (!Array.isArray(events)) events = [];
-
-        const savedTasks = localStorage.getItem(STORAGE_KEY_TASKS);
-        tasks = savedTasks ? JSON.parse(savedTasks) : [];
-        if (!Array.isArray(tasks)) tasks = [];
-
-        const savedMessages = localStorage.getItem(STORAGE_KEY_MESSAGES);
-        messages = savedMessages ? JSON.parse(savedMessages) : [];
-        if (!Array.isArray(messages)) messages = [];
-
-        const savedNotified = localStorage.getItem(STORAGE_KEY_NOTIFIED);
-        notifiedRecord = savedNotified ? JSON.parse(savedNotified) : {};
-        if (!notifiedRecord || typeof notifiedRecord !== 'object') notifiedRecord = {};
-      } catch (err) {
-        console.warn('Local storage read fallback:', err);
-        users = [{ ...MASTER_ADMIN_USER }];
-        events = [];
-        tasks = [];
-        messages = [];
-        notifiedRecord = {};
-      }
-    }
-
-    function persistLocalCache() {
-      try {
-        ensureMasterAdminExists();
-        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
-        localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(events));
-        localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
-        localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(messages));
-      } catch (err) {
-        console.warn('Local storage write warning:', err);
-      }
-    }
-
-    function saveNotifiedRecord() {
-      try {
-        localStorage.setItem(STORAGE_KEY_NOTIFIED, JSON.stringify(notifiedRecord));
-      } catch (_) {}
-    }
-
-    function syncEventAssignmentsToTasks(ev) {
-      if (!ev || !ev.id) return;
-      const evAssignments = Array.isArray(ev.assignments) ? ev.assignments : [];
-      tasks = tasks.filter(t => t.eventId !== ev.id);
-      evAssignments.forEach(asg => {
-        tasks.push({
-          ...asg,
-          eventId: ev.id,
-          eventDate: ev.date,
-          eventTitle: ev.title,
-          eventTarget: ev.target
+        // 接続状態監視
+        onValue(ref(db, ".info/connected"), (snap) => {
+          const isOnline = Boolean(snap.val());
+          state.connected = isOnline;
+          setSyncStatus(
+            isOnline ? "ok" : "warn",
+            isOnline ? "Firebase リアルタイム同期中" : "Firebase 再接続待機中..."
+          );
+        }, (err) => {
+          setSyncStatus("err", "接続エラー: " + err.message);
         });
-      });
-    }
 
-    function getAllFlattenedAssignments() {
-      const result = [];
-      events.forEach(ev => {
-        const list = Array.isArray(ev.assignments) ? ev.assignments : [];
-        list.forEach(asg => {
-          result.push({
-            ...asg,
-            eventId: ev.id,
-            eventDate: ev.date,
-            eventTitle: ev.title,
-            eventTarget: ev.target
-          });
-        });
-      });
-      return result.sort((a, b) => {
-        const dCmp = (a.eventDate || '').localeCompare(b.eventDate || '');
-        if (dCmp !== 0) return dCmp;
-        return (a.time || '').localeCompare(b.time || '');
-      });
-    }
-
-    // ---------------------------------------------------------
-    // 4. Firebase Realtime Database リアルタイム同期（/portal/...）
-    // ---------------------------------------------------------
-    function getPortalRef(subPath) {
-      return ref(fbDb, `portal/${subPath}`);
-    }
-
-    function inferDatabaseUrl(configObj) {
-      if (configObj && configObj.databaseURL && String(configObj.databaseURL).trim()) {
-        return String(configObj.databaseURL).trim().replace(/\/+$/, '');
-      }
-      if (configObj && configObj.projectId) {
-        return `https://${String(configObj.projectId).trim()}-default-rtdb.firebaseio.com`;
-      }
-      return undefined;
-    }
-
-    function updateSyncStatusUI(connected, labelText = null) {
-      isFirebaseConnected = Boolean(connected);
-      const loginDot = document.getElementById('login-sync-dot');
-      const loginLabel = document.getElementById('login-sync-label');
-      const headerDot = document.getElementById('header-sync-dot');
-      const headerText = document.getElementById('header-sync-text');
-      const modalBadge = document.getElementById('fb-modal-status-badge');
-
-      const text = labelText || (isFirebaseConnected ? 'クラウド同期中' : 'ローカル動作中');
-
-      if (isFirebaseConnected) {
-        if (loginDot) loginDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        if (loginLabel) loginLabel.textContent = text;
-        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
-        if (headerText) headerText.textContent = text;
-        if (modalBadge) {
-          modalBadge.textContent = 'クラウド同期中 (/portal)';
-          modalBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30';
-        }
-      } else {
-        if (loginDot) loginDot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        if (loginLabel) loginLabel.textContent = text;
-        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-        if (headerText) headerText.textContent = text;
-        if (modalBadge) {
-          modalBadge.textContent = 'ローカル動作中（未接続）';
-          modalBadge.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30';
-        }
-      }
-    }
-
-    function parseFirebaseConfigInput(rawInput) {
-      if (!rawInput) return null;
-      if (typeof rawInput === 'object') return rawInput;
-      let str = String(rawInput).trim();
-      if (!str) return null;
-
-      const firstBrace = str.indexOf('{');
-      const lastBrace = str.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-        str = str.slice(firstBrace, lastBrace + 1);
-      }
-
-      try {
-        return JSON.parse(str);
-      } catch (_) {
-        const normalized = str
-          .replace(/\/\/.*$/gm, '')
-          .replace(/\/\*[\s\S]*?\*\//g, '')
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"')
-          .replace(/,\s*([}\]])/g, '$1');
-        return JSON.parse(normalized);
-      }
-    }
-
-    function cleanupFirebaseListeners() {
-      fbUnsubscribers.forEach(unsub => {
-        try {
-          if (typeof unsub === 'function') unsub();
-        } catch (_) {}
-      });
-      fbUnsubscribers = [];
-    }
-
-    async function connectToFirebase(configObj, silent = false) {
-      if (!configObj || !configObj.apiKey || !configObj.projectId) {
-        if (!silent) showToast('apiKey と projectId を含む有効な設定を入力してください', 'error');
-        return false;
-      }
-
-      try {
-        cleanupFirebaseListeners();
-
-        if (getApps().length > 0) {
-          for (const existingApp of getApps()) {
-            try {
-              await deleteApp(existingApp);
-            } catch (_) {}
-          }
-        }
-
-        const resolvedConfig = {
-          ...configObj,
-          databaseURL: inferDatabaseUrl(configObj)
-        };
-
-        fbApp = initializeApp(resolvedConfig);
-        fbAuth = getAuth(fbApp);
-        fbDb = getDatabase(fbApp, resolvedConfig.databaseURL);
-
-        // 認証完了後にRealtime Databaseリスナーを登録
-        try {
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(fbAuth, __initial_auth_token);
+        // ユーザー・ID名・部署データ同期
+        onValue(ref(db, "portal/users"), (snap) => {
+          const cloudUsers = snap.val();
+          if (cloudUsers && typeof cloudUsers === "object") {
+            const merged = { ...DEFAULT_USERS, ...cloudUsers };
+            // C03は常に技術部隊所属＆全閲覧権限を維持
+            merged.C03 = {
+              ...DEFAULT_USERS.C03,
+              ...(cloudUsers.C03 || {}),
+              id: "C03",
+              department: "技術部隊",
+              role: "admin",
+              canViewAllDepts: true
+            };
+            state.users = merged;
           } else {
-            await signInAnonymously(fbAuth);
+            // 初回空の場合はC03初期データを書き込む
+            set(ref(db, "portal/users/C03"), DEFAULT_USERS.C03).catch(() => {});
+            state.users = { ...DEFAULT_USERS };
           }
-        } catch (authErr) {
-          console.warn('Auth sign-in notice:', authErr);
-        }
 
-        // /portal/users 存在確認（空ならC03を初期化）
-        try {
-          const usersSnap = await get(getPortalRef('users'));
-          if (!usersSnap.exists()) {
-            await set(getPortalRef('users/C03'), { ...MASTER_ADMIN_USER });
+          // ログイン中ユーザーの最新情報を反映
+          if (state.currentUser && state.users[state.currentUser.id]) {
+            state.currentUser = state.users[state.currentUser.id];
+            renderHeader();
+            renderBanner();
           }
-        } catch (initErr) {
-          console.warn('Initial /portal/users check skipped:', initErr);
-        }
+          renderMembers();
+        }, (err) => {
+          setSyncStatus("err", "ユーザー同期エラー: " + err.message);
+        });
 
-        // 1. /portal/users リアルタイム同期
-        const unsubUsers = onValue(
-          getPortalRef('users'),
-          (snapshot) => {
-            try {
-              const val = snapshot.val();
-              const list = val && typeof val === 'object' ? Object.values(val) : [];
-              users = list.filter(Boolean);
-              ensureMasterAdminExists();
-              users.sort((a, b) => (a.id === 'C03' ? -1 : b.id === 'C03' ? 1 : String(a.id).localeCompare(String(b.id))));
-              persistLocalCache();
+        // 予定・任務同期
+        onValue(ref(db, "portal/events"), (snap) => {
+          state.events = snap.val() || {};
+          renderEvents();
+        });
 
-              if (currentUser) {
-                const updatedSelf = users.find(u => u.id === currentUser.id);
-                if (updatedSelf) {
-                  currentUser = { ...updatedSelf };
-                  try {
-                    sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ id: currentUser.id }));
-                  } catch (_) {}
-                  refreshUserUIHeaders();
-                }
-                if (currentView === 'maintenance') renderMaintenance();
-                if (['combat', 'intel', 'tech'].includes(currentView)) renderDepartmentView(currentView);
-                if (activeMissionEventId) renderMissionDetailContent(activeMissionEventId);
-                refreshIconsSafe();
-              }
-            } catch (e) {
-              console.warn('RTDB users callback error:', e);
-            }
-          },
-          (err) => {
-            console.warn('RTDB /portal/users listener error:', err);
-            updateSyncStatusUI(false, 'ルール/権限エラー');
-            if (!silent) showToast('Realtime Database の読み取り権限またはURLを確認してください', 'error');
-          }
-        );
+        // 個人タスク同期
+        onValue(ref(db, "portal/tasks"), (snap) => {
+          state.tasks = snap.val() || {};
+          renderTasks();
+        });
 
-        // 2. /portal/events リアルタイム同期
-        const unsubEvents = onValue(
-          getPortalRef('events'),
-          (snapshot) => {
-            try {
-              const val = snapshot.val();
-              const list = val && typeof val === 'object' ? Object.values(val) : [];
-              events = list.filter(Boolean);
-              const flatTasks = [];
-              events.forEach(ev => {
-                if (!Array.isArray(ev.assignments)) {
-                  ev.assignments = ev.assignments && typeof ev.assignments === 'object'
-                    ? Object.values(ev.assignments)
-                    : [];
-                }
-                ev.assignments.forEach(asg => {
-                  flatTasks.push({
-                    ...asg,
-                    eventId: ev.id,
-                    eventDate: ev.date,
-                    eventTitle: ev.title,
-                    eventTarget: ev.target
-                  });
-                });
-              });
-              tasks = flatTasks;
-              persistLocalCache();
-
-              if (currentUser) {
-                if (currentView === 'dashboard') renderDashboard();
-                if (currentView === 'calendar') renderCalendarView();
-                if (['combat', 'intel', 'tech'].includes(currentView)) renderDepartmentView(currentView);
-                if (activeMissionEventId) renderMissionDetailContent(activeMissionEventId);
-                checkScheduledMissions();
-                refreshIconsSafe();
-              }
-            } catch (e) {
-              console.warn('RTDB events callback error:', e);
-            }
-          },
-          (err) => {
-            console.warn('RTDB /portal/events listener error:', err);
-          }
-        );
-
-        // 3. /portal/messages リアルタイム同期
-        const unsubMessages = onValue(
-          getPortalRef('messages'),
-          (snapshot) => {
-            try {
-              const val = snapshot.val();
-              const list = val && typeof val === 'object' ? Object.values(val) : [];
-              list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-              messages = list.filter(Boolean);
-              persistLocalCache();
-
-              const pill = document.getElementById('comms-count-pill');
-              if (pill) pill.textContent = String(messages.length);
-
-              if (currentUser && currentView === 'comms') {
-                renderCommsView();
-                refreshIconsSafe();
-              }
-            } catch (e) {
-              console.warn('RTDB messages callback error:', e);
-            }
-          },
-          (err) => {
-            console.warn('RTDB /portal/messages listener error:', err);
-          }
-        );
-
-        fbUnsubscribers.push(unsubUsers, unsubEvents, unsubMessages);
-        updateSyncStatusUI(true);
-        if (!silent) showToast('Firebase Realtime Database (/portal) に接続しました');
-        return true;
+        // リアルタイム通信同期
+        onValue(ref(db, "portal/messages"), (snap) => {
+          state.messages = snap.val() || {};
+          renderMessages();
+        });
       } catch (err) {
-        console.warn('Firebase connection failed, staying in local mode:', err);
-        updateSyncStatusUI(false, 'ローカル動作中');
-        if (!silent) {
-          showToast(`Firebase接続に失敗しました: ${err.message}\nローカルモードで継続します`, 'error', 4500);
-        }
-        return false;
+        setSyncStatus("err", "初期化エラー: " + err.message);
       }
     }
 
-    async function syncTasksRootToRtdb() {
-      if (!isFirebaseConnected || !fbDb) return;
-      try {
-        const taskMap = {};
-        tasks.forEach(t => {
-          if (t && t.id) taskMap[t.id] = t;
-        });
-        await set(getPortalRef('tasks'), taskMap);
-      } catch (err) {
-        console.warn('RTDB /portal/tasks sync warning:', err);
-      }
+    function canAccessAllDepartments(user) {
+      return Boolean(user && (user.role === "admin" || user.canViewAllDepts === true));
     }
 
-    async function upsertUserRecord(userObj) {
-      ensureMasterAdminExists();
-      const idx = users.findIndex(u => u.id === userObj.id);
-      if (idx >= 0) users[idx] = { ...users[idx], ...userObj };
-      else users.push({ ...userObj });
-      ensureMasterAdminExists();
-      persistLocalCache();
+    function handleLogin() {
+      showFeedback("loginFeedback", "");
+      const idInput = document.getElementById("loginId").value.trim();
+      const passInput = document.getElementById("loginPass").value;
 
-      if (isFirebaseConnected && fbDb) {
-        try {
-          await set(getPortalRef(`users/${userObj.id}`), userObj);
-        } catch (err) {
-          console.warn('RTDB user save warning:', err);
-        }
-      }
-    }
-
-    async function removeUserRecord(userId) {
-      if (userId === 'C03') return;
-      users = users.filter(u => u.id !== userId);
-      ensureMasterAdminExists();
-      persistLocalCache();
-
-      if (isFirebaseConnected && fbDb) {
-        try {
-          await remove(getPortalRef(`users/${userId}`));
-        } catch (err) {
-          console.warn('RTDB user delete warning:', err);
-        }
-      }
-    }
-
-    async function upsertEventRecord(eventObj) {
-      const idx = events.findIndex(e => e.id === eventObj.id);
-      if (idx >= 0) events[idx] = eventObj;
-      else events.push(eventObj);
-      syncEventAssignmentsToTasks(eventObj);
-      persistLocalCache();
-
-      if (isFirebaseConnected && fbDb) {
-        try {
-          await set(getPortalRef(`events/${eventObj.id}`), eventObj);
-          await syncTasksRootToRtdb();
-        } catch (err) {
-          console.warn('RTDB event save warning:', err);
-        }
-      }
-    }
-
-    async function removeEventRecord(eventId) {
-      events = events.filter(e => e.id !== eventId);
-      tasks = tasks.filter(t => t.eventId !== eventId);
-      persistLocalCache();
-
-      if (isFirebaseConnected && fbDb) {
-        try {
-          await remove(getPortalRef(`events/${eventId}`));
-          await syncTasksRootToRtdb();
-        } catch (err) {
-          console.warn('RTDB event delete warning:', err);
-        }
-      }
-    }
-
-    async function upsertMessageRecord(msgObj) {
-      const idx = messages.findIndex(m => m.id === msgObj.id);
-      if (idx >= 0) messages[idx] = msgObj;
-      else messages.push(msgObj);
-      persistLocalCache();
-
-      if (isFirebaseConnected && fbDb) {
-        try {
-          await set(getPortalRef(`messages/${msgObj.id}`), msgObj);
-        } catch (err) {
-          console.warn('RTDB message save warning:', err);
-        }
-      }
-    }
-
-    async function removeMessageRecord(msgId) {
-      messages = messages.filter(m => m.id !== msgId);
-      persistLocalCache();
-
-      if (isFirebaseConnected && fbDb) {
-        try {
-          await remove(getPortalRef(`messages/${msgId}`));
-        } catch (err) {
-          console.warn('RTDB message delete warning:', err);
-        }
-      }
-    }
-
-    // ---------------------------------------------------------
-    // 5. 通知トースト＆任務時刻リアルタイム通知システム
-    // ---------------------------------------------------------
-    function showToast(message, type = 'success', duration = 3500) {
-      try {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-        const toast = document.createElement('div');
-        const bgClass =
-          type === 'error' ? 'bg-rose-700 border border-rose-500/50' :
-          type === 'alert' ? 'bg-amber-600 border-2 border-amber-300' :
-          type === 'info' ? 'bg-slate-800 border border-slate-700' :
-          'bg-sky-800 border border-sky-500/40';
-        const iconName =
-          type === 'error' ? 'alert-circle' :
-          type === 'alert' ? 'bell-ring' :
-          'check-circle-2';
-
-        toast.className = `${bgClass} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-start gap-2.5 max-w-sm pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
-        toast.innerHTML = `
-          <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-sky-200 mt-0.5"></i>
-          <span class="leading-relaxed whitespace-pre-line">${escapeHTML(message)}</span>
-        `;
-        container.appendChild(toast);
-        refreshIconsSafe();
-
-        requestAnimationFrame(() => {
-          toast.classList.remove('translate-y-2', 'opacity-0');
-        });
-
-        setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => toast.remove(), 300);
-        }, duration);
-      } catch (_) {}
-    }
-
-    function playAlertChime() {
-      if (!soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const notes = [880, 1174.66, 1318.51];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.14);
-          osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
-        });
-      } catch (_) {}
-    }
-
-    function toggleNotificationSound() {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById('sound-toggle-btn');
-      if (btn) {
-        btn.innerHTML = `<i data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${soundEnabled ? 'text-sky-400' : 'text-slate-500'}"></i>`;
-        refreshIconsSafe();
-      }
-      showToast(soundEnabled ? '任務アラーム音をONにしました' : '任務アラーム音をミュートにしました', 'info', 2000);
-    }
-
-    function requestBrowserNotificationPermission() {
-      if (!('Notification' in window)) {
-        showToast('このブラウザはデスクトップ通知に対応していません', 'error');
+      if (!idInput || !passInput) {
+        showFeedback("loginFeedback", "ユーザーIDとパスワードを入力してください。", true);
         return;
       }
-      Notification.requestPermission().then(permission => {
-        updateBrowserNotifStatusUI();
-        if (permission === 'granted') {
-          showToast('ブラウザのデスクトップ通知が有効になりました');
-        } else {
-          showToast('ブラウザ通知が許可されませんでした（画面内通知は動作します）', 'info');
-        }
-      });
-    }
 
-    function updateBrowserNotifStatusUI() {
-      const statusEl = document.getElementById('browser-notif-status');
-      const enableBtn = document.getElementById('enable-browser-notif-btn');
-      if (!statusEl || !enableBtn) return;
-
-      if (!('Notification' in window)) {
-        statusEl.textContent = 'ブラウザ通知: 非対応';
-        enableBtn.classList.add('hidden');
+      const found = state.users[idInput];
+      if (!found || found.password !== passInput) {
+        showFeedback("loginFeedback", "ユーザーIDまたはパスワードが正しくありません。", true);
         return;
       }
-      if (Notification.permission === 'granted') {
-        statusEl.textContent = 'ブラウザ通知: 有効 ✓';
-        enableBtn.textContent = '通知有効済';
-        enableBtn.classList.add('opacity-70');
-      } else if (Notification.permission === 'denied') {
-        statusEl.textContent = 'ブラウザ通知: ブロック中';
-        enableBtn.textContent = '設定から許可が必要';
-      } else {
-        statusEl.textContent = 'ブラウザ通知: 未許可';
-        enableBtn.textContent = 'ブラウザ通知を許可';
-      }
+
+      state.currentUser = found;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("portalView").classList.remove("hidden");
+      document.getElementById("userHeader").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
+
+      const isAdmin = canAccessAllDepartments(found);
+      document.getElementById("tabAdmin").classList.toggle("hidden", !isAdmin);
+
+      renderHeader();
+      renderBanner();
+      renderMembers();
+      renderEvents();
+      renderTasks();
+      renderMessages();
+      switchTab("overview");
     }
 
-    function toggleNotifDropdown() {
-      const dd = document.getElementById('notif-dropdown');
-      if (!dd) return;
-      const isHidden = dd.classList.contains('hidden');
-      if (isHidden) {
-        dd.classList.remove('hidden');
-        unreadNotifCount = 0;
-        renderNotifBadgeAndList();
-        updateBrowserNotifStatusUI();
-        refreshIconsSafe();
-      } else {
-        dd.classList.add('hidden');
-      }
+    function handleLogout() {
+      state.currentUser = null;
+      document.getElementById("portalView").classList.add("hidden");
+      document.getElementById("userHeader").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      showFeedback("loginFeedback", "");
     }
 
-    function clearNotifHistory() {
-      notificationHistory = [];
-      unreadNotifCount = 0;
-      renderNotifBadgeAndList();
-      refreshIconsSafe();
+    function renderHeader() {
+      const u = state.currentUser;
+      if (!u) return;
+      const scopeLabel = canAccessAllDepartments(u) ? "全4部署閲覧可" : u.department;
+      document.getElementById("currentUserBadge").textContent =
+        `${u.name} (${u.id}) / 所属: ${u.department} / ${scopeLabel}`;
     }
 
-    function renderNotifBadgeAndList() {
-      const badge = document.getElementById('notif-unread-badge');
-      if (badge) {
-        if (unreadNotifCount > 0) {
-          badge.textContent = unreadNotifCount > 9 ? '9+' : String(unreadNotifCount);
-          badge.classList.remove('hidden');
-        } else {
-          badge.classList.add('hidden');
-        }
-      }
-
-      const listEl = document.getElementById('notif-history-list');
-      if (!listEl) return;
-
-      if (notificationHistory.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-5 text-center text-xs text-slate-400">
-            現在、新しい任務時間通知はありません。<br>
-            <span class="text-[11px] text-slate-500">割り当てられた任務の開始時刻になると自動通知されます。</span>
+    function renderBanner() {
+      const u = state.currentUser;
+      if (!u) return;
+      const isAll = canAccessAllDepartments(u);
+      document.getElementById("deptBanner").innerHTML = `
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong>${escapeHtml(u.name)}</strong>（ID: <code>${escapeHtml(u.id)}</code>）としてログイン中
+            <div class="muted" style="margin-top:4px;">
+              所属部署: <span class="badge">${escapeHtml(u.department)}</span>
+              アクセス範囲: <span class="badge">${isAll ? "全部署（戦闘部隊・情報部隊・技術部隊・上層部）閲覧可能" : escapeHtml(u.department)}</span>
+            </div>
           </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = notificationHistory.map(item => `
-        <div
-          data-open-event="${escapeHTML(item.eventId)}"
-          class="notif-history-item p-3.5 hover:bg-slate-800/80 cursor-pointer transition space-y-1"
-        >
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-amber-400 flex items-center gap-1">
-              <i data-lucide="clock" class="w-3 h-3"></i>
-              <span>任務時刻到達 (${escapeHTML(item.time)})</span>
-            </span>
-            <span class="font-mono text-slate-500">${escapeHTML(item.firedAt)}</span>
-          </div>
-          <div class="text-xs font-bold text-slate-100">${escapeHTML(item.action)}</div>
-          <div class="text-[11px] text-slate-400">📍 ${escapeHTML(item.location)} / ${escapeHTML(item.eventTitle)}</div>
         </div>
-      `).join('');
+      `;
+    }
 
-      listEl.querySelectorAll('.notif-history-item').forEach(el => {
-        el.addEventListener('click', () => {
-          const evId = el.getAttribute('data-open-event');
-          const dd = document.getElementById('notif-dropdown');
-          if (dd) dd.classList.add('hidden');
-          if (evId) openMissionDetailModal(evId);
-        });
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.id !== "panel-" + tabName);
       });
     }
 
-    function extractStartHHMM(timeStr) {
-      if (!timeStr) return null;
-      const match = String(timeStr).match(/(\d{1,2}):(\d{2})/);
-      if (!match) return null;
-      return `${match[1].padStart(2, '0')}:${match[2]}`;
-    }
-
-    function checkScheduledMissions() {
-      if (!currentUser) return;
-      try {
-        const now = new Date();
-        const todayStr = getTodayISO();
-        const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        let triggeredAny = false;
-
-        events.forEach(ev => {
-          if (ev.date !== todayStr) return;
-          (ev.assignments || []).forEach(asg => {
-            if (asg.userId !== currentUser.id || asg.completed) return;
-            const startHHMM = extractStartHHMM(asg.time);
-            if (!startHHMM || startHHMM !== currentHHMM) return;
-
-            const dedupeKey = `${asg.id}_${todayStr}_${startHHMM}`;
-            if (notifiedRecord[dedupeKey]) return;
-
-            notifiedRecord[dedupeKey] = true;
-            saveNotifiedRecord();
-            triggeredAny = true;
-
-            showToast(
-              `【任務時間です】${startHHMM}\n場所: ${asg.location}\n内容: ${asg.action}`,
-              'alert',
-              10000
-            );
-
-            notificationHistory.unshift({
-              eventId: ev.id,
-              eventTitle: ev.title,
-              time: startHHMM,
-              location: asg.location,
-              action: asg.action,
-              firedAt: currentHHMM
-            });
-            unreadNotifCount += 1;
-
-            if ('Notification' in window && Notification.permission === 'granted') {
-              try {
-                const notif = new Notification(`【任務開始】${startHHMM} - ${ev.title}`, {
-                  body: `場所: ${asg.location}\n内容: ${asg.action}`
-                });
-                notif.onclick = () => {
-                  window.focus();
-                  openMissionDetailModal(ev.id);
-                };
-              } catch (_) {}
-            }
-          });
-        });
-
-        if (triggeredAny) {
-          playAlertChime();
-          renderNotifBadgeAndList();
-          refreshIconsSafe();
-        }
-      } catch (err) {
-        console.warn('Mission notification check skipped:', err);
-      }
-    }
-
-    function startMissionNotificationWatcher() {
-      stopMissionNotificationWatcher();
-      checkScheduledMissions();
-      missionTimerId = setInterval(checkScheduledMissions, 5000);
-    }
-
-    function stopMissionNotificationWatcher() {
-      if (missionTimerId) {
-        clearInterval(missionTimerId);
-        missionTimerId = null;
-      }
-    }
-
-    // ---------------------------------------------------------
-    // 6. 認証・プロフィール（表示名変更）処理
-    // ---------------------------------------------------------
-    function refreshUserUIHeaders() {
-      if (!currentUser) return;
-      const nameEl = document.getElementById('header-user-name');
-      const metaEl = document.getElementById('header-user-meta');
-      const bannerEl = document.getElementById('status-banner-text');
-      const roleEl = document.getElementById('sidebar-role-text');
-      const commsSenderEl = document.getElementById('comms-sender-preview');
-
-      if (nameEl) nameEl.textContent = currentUser.name;
-      if (metaEl) metaEl.textContent = `ID: ${currentUser.id} / ${currentUser.role}`;
-      if (bannerEl) bannerEl.textContent = `Logged in as: ${currentUser.name}（ID: ${currentUser.id} / ${currentUser.role}）`;
-      if (roleEl) roleEl.textContent = currentUser.role;
-      if (commsSenderEl) commsSenderEl.textContent = `${currentUser.name}（${currentUser.role}）`;
-    }
-
-    function applyRolePermissions() {
-      const maintBtn = document.getElementById('nav-maintenance');
-      if (maintBtn) {
-        if (isMasterAdmin(currentUser)) maintBtn.classList.remove('hidden');
-        else maintBtn.classList.add('hidden');
-      }
-
-      const deptConfigs = [
-        { navId: 'nav-combat', deptName: '戦闘部隊' },
-        { navId: 'nav-intel', deptName: '諜報部隊' },
-        { navId: 'nav-tech', deptName: '技術部隊' }
-      ];
-
-      deptConfigs.forEach(cfg => {
-        const btn = document.getElementById(cfg.navId);
-        if (!btn) return;
-        const lockIcon = btn.querySelector('.lock-icon');
-        const allowed = canAccessDepartment(currentUser, cfg.deptName);
-
-        if (allowed) {
-          btn.classList.remove('opacity-50');
-          if (lockIcon) lockIcon.classList.add('hidden');
-        } else {
-          btn.classList.add('opacity-50');
-          if (lockIcon) lockIcon.classList.remove('hidden');
-        }
-      });
-
-      const badge = document.getElementById('dept-access-badge');
-      if (badge) {
-        badge.textContent = isUpperManagement(currentUser) ? '全部署閲覧可' : `${currentUser.role}専用`;
-      }
-    }
-
-    function enterApp() {
-      const loginScreen = document.getElementById('login-screen');
-      const appScreen = document.getElementById('app-screen');
-      if (loginScreen) loginScreen.classList.add('hidden');
-      if (appScreen) appScreen.classList.remove('hidden');
-
-      refreshUserUIHeaders();
-      applyRolePermissions();
-
-      const dateDisplay = document.getElementById('current-date-display');
-      if (dateDisplay) {
-        const now = new Date();
-        const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-        dateDisplay.textContent = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()} (${weekdays[now.getDay()]})`;
-      }
-
-      const commsPill = document.getElementById('comms-count-pill');
-      if (commsPill) commsPill.textContent = String(messages.length);
-
-      renderNotifBadgeAndList();
-      startMissionNotificationWatcher();
-      navigateTo('dashboard');
-      refreshIconsSafe();
-    }
-
-    function logoutUser() {
-      currentUser = null;
-      stopMissionNotificationWatcher();
-      try {
-        sessionStorage.removeItem(STORAGE_KEY_SESSION);
-      } catch (_) {}
-
-      const appScreen = document.getElementById('app-screen');
-      const loginScreen = document.getElementById('login-screen');
-      const loginForm = document.getElementById('login-form');
-      const loginErr = document.getElementById('login-error');
-
-      if (appScreen) appScreen.classList.add('hidden');
-      if (loginScreen) loginScreen.classList.remove('hidden');
-      if (loginForm) loginForm.reset();
-      if (loginErr) loginErr.classList.add('hidden');
-      refreshIconsSafe();
-    }
-
-    // ---------------------------------------------------------
-    // 7. ナビゲーション・ビュー描画
-    // ---------------------------------------------------------
-    function navigateTo(viewName) {
-      if (viewName === 'maintenance' && !isMasterAdmin(currentUser)) {
-        showToast('メンテナンス画面にアクセスできるのは管理者（C03）のみです', 'error');
-        viewName = 'dashboard';
-      }
-
-      const deptMap = {
-        combat: '戦闘部隊',
-        intel: '諜報部隊',
-        tech: '技術部隊'
-      };
-
-      if (deptMap[viewName] && !canAccessDepartment(currentUser, deptMap[viewName])) {
-        showToast(`${deptMap[viewName]}ページへのアクセス権限がありません（所属: ${currentUser.role}）`, 'error');
-        return;
-      }
-
-      currentView = viewName;
-
-      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
-
-      if (['combat', 'intel', 'tech'].includes(viewName)) {
-        const deptSec = document.getElementById('view-department');
-        if (deptSec) deptSec.classList.remove('hidden');
-        renderDepartmentView(viewName);
-      } else {
-        const targetSec = document.getElementById(`view-${viewName}`);
-        if (targetSec) targetSec.classList.remove('hidden');
-        if (viewName === 'dashboard') renderDashboard();
-        if (viewName === 'maintenance') renderMaintenance();
-        if (viewName === 'calendar') renderCalendarView();
-        if (viewName === 'comms') renderCommsView();
-      }
-
-      document.querySelectorAll('.nav-item').forEach(item => {
-        const navTarget = item.getAttribute('data-nav');
-        if (navTarget === viewName) {
-          item.classList.add('bg-sky-600', 'text-white', 'shadow-sm');
-          item.classList.remove('text-slate-300', 'hover:bg-slate-800');
-        } else {
-          item.classList.remove('bg-sky-600', 'text-white', 'shadow-sm');
-          item.classList.add('text-slate-300', 'hover:bg-slate-800');
-        }
-      });
-
-      closeMobileSidebar();
-      refreshIconsSafe();
-    }
-
-    function openMobileSidebar() {
-      const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebar-overlay');
-      if (sb) sb.classList.remove('-translate-x-full');
-      if (ov) ov.classList.remove('hidden');
-    }
-
-    function closeMobileSidebar() {
-      const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebar-overlay');
-      if (sb) sb.classList.add('-translate-x-full');
-      if (ov) ov.classList.add('hidden');
-    }
-
-    function renderDashboard() {
-      if (!currentUser) return;
-      document.getElementById('welcome-heading').textContent = `ようこそ、${currentUser.name}`;
-      document.getElementById('welcome-subtext').textContent = `ログインID: ${currentUser.id} / 所属・権限: ${currentUser.role}`;
-
-      const myTasks = getAllFlattenedAssignments().filter(t => t.userId === currentUser.id);
-      document.getElementById('dashboard-my-task-count').textContent = `${myTasks.length} 件`;
-      const myTasksContainer = document.getElementById('dashboard-my-tasks');
-
-      if (myTasks.length === 0) {
-        myTasksContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">現在あなたに割り当てられている個人任務はありません。</p>`;
-      } else {
-        myTasksContainer.innerHTML = myTasks.map(t => `
-          <div class="p-3 rounded-xl border ${t.completed ? 'bg-slate-950/40 border-slate-800 opacity-70' : 'bg-slate-950/80 border-slate-700'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-start gap-2.5">
-              <button
-                type="button"
-                data-toggle-ev="${escapeHTML(t.eventId)}"
-                data-toggle-asg="${escapeHTML(t.id)}"
-                class="task-check-btn mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition cursor-pointer ${t.completed ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-slate-900 border-slate-600 hover:border-sky-400'}"
-              >
-                ${t.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-              </button>
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span class="font-mono font-bold text-sky-300">${escapeHTML(t.eventDate)}</span>
-                  <span class="font-bold px-2 py-0.5 rounded bg-slate-800 text-sky-200">⏰ ${escapeHTML(t.time)}</span>
-                  <span class="font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">📍 ${escapeHTML(t.location)}</span>
-                </div>
-                <div class="text-sm font-bold ${t.completed ? 'line-through text-slate-500' : 'text-slate-100'} mt-0.5">${escapeHTML(t.action)}</div>
-              </div>
-            </div>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full self-end sm:self-center ${t.completed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-              ${t.completed ? '完了' : '未完了'}
-            </span>
-          </div>
-        `).join('');
-
-        myTasksContainer.querySelectorAll('.task-check-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            toggleAssignmentComplete(btn.getAttribute('data-toggle-ev'), btn.getAttribute('data-toggle-asg'));
-          });
-        });
-      }
-
-      const cardsContainer = document.getElementById('dashboard-cards');
-      const allDepts = [
-        { key: 'combat', name: '戦闘部隊', code: 'UNIT-01', icon: 'swords', accent: 'text-rose-400', bg: 'bg-rose-500/10 border-rose-500/30', desc: '前線作戦・拠点防衛および実戦行動を担当する部隊ページ。' },
-        { key: 'intel', name: '諜報部隊', code: 'UNIT-02', icon: 'eye', accent: 'text-indigo-400', bg: 'bg-indigo-500/10 border-indigo-500/30', desc: '情報収集・動向監視・リスク分析を担当する部隊ページ。' },
-        { key: 'tech', name: '技術部隊', code: 'UNIT-03', icon: 'cpu', accent: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30', desc: '通信網維持・システム開発・装備支援を担当する部隊ページ。' }
-      ];
-
-      cardsContainer.innerHTML = allDepts.map(d => {
-        const allowed = canAccessDepartment(currentUser, d.name);
-        const memberCount = users.filter(u => u.role === d.name).length;
-        return `
-          <div class="bg-slate-900 rounded-2xl border ${allowed ? 'border-slate-800 hover:border-sky-500/40' : 'border-slate-800/60 opacity-60'} p-5 shadow-sm flex flex-col justify-between transition">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <div class="w-10 h-10 rounded-xl ${d.bg} border flex items-center justify-center ${d.accent}">
-                  <i data-lucide="${d.icon}" class="w-5 h-5"></i>
-                </div>
-                <span class="text-[11px] font-mono text-slate-400">${d.code} / ${memberCount}名</span>
-              </div>
-              <h4 class="font-bold text-slate-100 text-base">${d.name}</h4>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${d.desc}</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-              ${allowed
-                ? `<button type="button" data-go-dept="${d.key}" class="go-dept-btn text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1 cursor-pointer">
-                    <span>部隊ページを開く</span>
-                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                   </button>`
-                : `<span class="text-xs text-slate-500 flex items-center gap-1">
-                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                    <span>閲覧権限なし</span>
-                   </span>`
-              }
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      cardsContainer.querySelectorAll('.go-dept-btn').forEach(btn => {
-        btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-go-dept')));
-      });
-
-      const upcomingEl = document.getElementById('dashboard-upcoming-events');
-      const sortedEvents = events.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(0, 5);
-      if (sortedEvents.length === 0) {
-        upcomingEl.innerHTML = `<p class="text-xs text-slate-500 py-3">登録されているスケジュール・任務日はありません。</p>`;
-      } else {
-        upcomingEl.innerHTML = sortedEvents.map(ev => `
-          <div data-open-ev="${escapeHTML(ev.id)}" class="dash-ev-row py-3 flex items-center justify-between gap-3 hover:bg-slate-800/40 px-2 rounded-xl cursor-pointer transition">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-sky-300 border border-slate-700 shrink-0">${escapeHTML(ev.date)}</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(ev.target)} shrink-0">${escapeHTML(ev.target)}</span>
-              <span class="text-sm font-semibold text-slate-100 truncate">${escapeHTML(ev.title)}</span>
-            </div>
-            <span class="text-xs text-slate-400 shrink-0">担当 ${(ev.assignments || []).length}件</span>
-          </div>
-        `).join('');
-
-        upcomingEl.querySelectorAll('.dash-ev-row').forEach(row => {
-          row.addEventListener('click', () => openMissionDetailModal(row.getAttribute('data-open-ev')));
-        });
-      }
-    }
-
-    async function toggleAssignmentComplete(eventId, assignId) {
-      const ev = events.find(e => e.id === eventId);
-      if (!ev) return;
-      const asg = (ev.assignments || []).find(a => a.id === assignId);
-      if (!asg) return;
-      asg.completed = !asg.completed;
-      await upsertEventRecord(ev);
-
-      if (currentView === 'dashboard') renderDashboard();
-      if (['combat', 'intel', 'tech'].includes(currentView)) renderDepartmentView(currentView);
-      if (activeMissionEventId === eventId) renderMissionDetailContent(eventId);
-      refreshIconsSafe();
-    }
-
-    // ---------------------------------------------------------
-    // 8. メンテナンス画面（C03専用）
-    // ---------------------------------------------------------
-    function renderMaintenance() {
-      const tbody = document.getElementById('user-table-body');
-      const countBadge = document.getElementById('user-count-badge');
-      if (countBadge) countBadge.textContent = `${users.length} 名`;
+    function renderMembers() {
+      const tbody = document.getElementById("memberTableBody");
       if (!tbody) return;
+      const filterEl = document.getElementById("deptFilter");
+      const filterVal = filterEl ? filterEl.value : "ALL";
 
-      tbody.innerHTML = users.map(u => {
-        const isC03 = u.id === 'C03';
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-mono font-bold text-slate-100">
-              <div class="flex items-center gap-1.5">
-                <span>${escapeHTML(u.id)}</span>
-                ${isC03 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-sans font-bold">MASTER</span>` : ''}
-              </div>
-            </td>
-            <td class="py-3 px-4">
-              <input
-                type="text"
-                data-edit-name-id="${escapeHTML(u.id)}"
-                value="${escapeHTML(u.name)}"
-                class="maint-name-input w-full min-w-[120px] px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </td>
-            <td class="py-3 px-4 font-mono text-xs text-slate-400">
-              ${isC03
-                ? `<span>${escapeHTML(u.password)}</span>`
-                : `<input
-                    type="text"
-                    data-edit-pw-id="${escapeHTML(u.id)}"
-                    value="${escapeHTML(u.password)}"
-                    class="maint-pw-input w-28 px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />`
-              }
-            </td>
-            <td class="py-3 px-4">
-              ${isC03
-                ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600/30 text-sky-300 border border-sky-500/30">上層部（固定）</span>`
-                : `<select data-edit-role-id="${escapeHTML(u.id)}" class="maint-role-select px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500">
-                    <option value="戦闘部隊" ${u.role === '戦闘部隊' ? 'selected' : ''}>戦闘部隊</option>
-                    <option value="諜報部隊" ${u.role === '諜報部隊' ? 'selected' : ''}>諜報部隊</option>
-                    <option value="技術部隊" ${u.role === '技術部隊' ? 'selected' : ''}>技術部隊</option>
-                    <option value="上層部" ${u.role === '上層部' ? 'selected' : ''}>上層部</option>
-                   </select>`
-              }
-            </td>
-            <td class="py-3 px-4 text-right">
-              ${isC03
-                ? `<span class="text-xs text-slate-500">削除不可</span>`
-                : `<button type="button" data-del-user-id="${escapeHTML(u.id)}" class="maint-del-btn px-2.5 py-1.5 bg-rose-950/60 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    <span>削除</span>
-                   </button>`
-              }
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      tbody.querySelectorAll('.maint-name-input').forEach(inp => {
-        inp.addEventListener('change', async () => {
-          const uid = inp.getAttribute('data-edit-name-id');
-          const val = inp.value.trim();
-          if (!val) return;
-          const target = users.find(u => u.id === uid);
-          if (!target) return;
-          const updated = { ...target, name: val };
-          if (currentUser && currentUser.id === uid) {
-            currentUser = updated;
-            refreshUserUIHeaders();
-          }
-          await upsertUserRecord(updated);
-          showToast(`${uid} の表示名を「${val}」に更新しました`);
-        });
-      });
-
-      tbody.querySelectorAll('.maint-pw-input').forEach(inp => {
-        inp.addEventListener('change', async () => {
-          const uid = inp.getAttribute('data-edit-pw-id');
-          const val = inp.value.trim();
-          if (!val || uid === 'C03') return;
-          const target = users.find(u => u.id === uid);
-          if (!target) return;
-          await upsertUserRecord({ ...target, password: val });
-          showToast(`${target.name}（ID: ${uid}）のパスワードを更新しました`);
-        });
-      });
-
-      tbody.querySelectorAll('.maint-role-select').forEach(sel => {
-        sel.addEventListener('change', async () => {
-          const uid = sel.getAttribute('data-edit-role-id');
-          const val = sel.value;
-          const target = users.find(u => u.id === uid);
-          if (!target || uid === 'C03') return;
-          const updated = { ...target, role: val };
-          if (currentUser && currentUser.id === uid) {
-            currentUser = updated;
-            refreshUserUIHeaders();
-            applyRolePermissions();
-          }
-          await upsertUserRecord(updated);
-          showToast(`${target.name} の所属を「${val}」に変更しました`);
-        });
-      });
-
-      tbody.querySelectorAll('.maint-del-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const uid = btn.getAttribute('data-del-user-id');
-          await removeUserRecord(uid);
-          renderMaintenance();
-          refreshIconsSafe();
-          showToast(`アカウント「${uid}」を削除しました`, 'info');
-        });
-      });
-    }
-
-    async function resetLocalDataOnly() {
-      users = [{ ...MASTER_ADMIN_USER }];
-      events = [];
-      tasks = [];
-      messages = [];
-      notifiedRecord = {};
-      notificationHistory = [];
-      unreadNotifCount = 0;
-
-      try {
-        localStorage.removeItem(STORAGE_KEY_USERS);
-        localStorage.removeItem(STORAGE_KEY_EVENTS);
-        localStorage.removeItem(STORAGE_KEY_TASKS);
-        localStorage.removeItem(STORAGE_KEY_MESSAGES);
-        localStorage.removeItem(STORAGE_KEY_NOTIFIED);
-      } catch (_) {}
-
-      persistLocalCache();
-      currentUser = users.find(u => u.id === 'C03');
-      refreshUserUIHeaders();
-      applyRolePermissions();
-      renderNotifBadgeAndList();
-      renderMaintenance();
-      refreshIconsSafe();
-      showToast('ローカルデータをリセットしました（C03のみ初期状態）', 'info');
-    }
-
-    // ---------------------------------------------------------
-    // 9. 部署ページ・カレンダー・任務割り当て・チャット描画
-    // ---------------------------------------------------------
-    function renderDepartmentView(deptKey) {
-      const configs = {
-        combat: { code: 'UNIT-01 / COMBAT', title: '戦闘部隊', icon: 'swords', gradient: 'bg-gradient-to-r from-rose-950 via-rose-900/80 to-slate-900' },
-        intel: { code: 'UNIT-02 / INTELLIGENCE', title: '諜報部隊', icon: 'eye', gradient: 'bg-gradient-to-r from-indigo-950 via-indigo-900/80 to-slate-900' },
-        tech: { code: 'UNIT-03 / TECHNOLOGY', title: '技術部隊', icon: 'cpu', gradient: 'bg-gradient-to-r from-emerald-950 via-emerald-900/80 to-slate-900' }
-      };
-
-      const cfg = configs[deptKey] || configs.combat;
-      const banner = document.getElementById('dept-banner');
-      if (banner) banner.className = `rounded-2xl p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden ${cfg.gradient}`;
-      document.getElementById('dept-code').textContent = cfg.code;
-      document.getElementById('dept-title').textContent = cfg.title;
-      document.getElementById('dept-icon-box').innerHTML = `<i data-lucide="${cfg.icon}" class="w-7 h-7 text-white"></i>`;
-      document.getElementById('dept-viewer-name').textContent = `${currentUser.name}（${currentUser.role}）`;
-
-      const deptMembers = users.filter(u => u.role === cfg.title);
-      const deptMemberIds = new Set(deptMembers.map(m => m.id));
-      document.getElementById('dept-member-badge').textContent = `所属隊員: ${deptMembers.length} 名`;
-
-      const upperFilterBox = document.getElementById('dept-upper-filter-box');
-      const tabMine = document.getElementById('tab-dept-mine');
-      const tabAll = document.getElementById('tab-dept-all');
-
-      if (isUpperManagement(currentUser)) {
-        upperFilterBox.classList.remove('hidden');
-        if (deptTaskFilter === 'mine') {
-          tabMine.className = 'px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer';
-          tabAll.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer';
-        } else {
-          tabAll.className = 'px-3 py-1.5 rounded-lg bg-sky-600 text-white shadow-xs transition cursor-pointer';
-          tabMine.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition cursor-pointer';
+      const list = Object.values(state.users).filter((u) => {
+        if (!state.currentUser) return false;
+        if (!canAccessAllDepartments(state.currentUser) && u.department !== state.currentUser.department) {
+          return false;
         }
-      } else {
-        upperFilterBox.classList.add('hidden');
-        deptTaskFilter = 'mine';
-      }
-
-      const allTasks = getAllFlattenedAssignments();
-      let displayTasks = [];
-
-      if (isUpperManagement(currentUser) && deptTaskFilter === 'all') {
-        displayTasks = allTasks.filter(t => deptMemberIds.has(t.userId));
-        document.getElementById('dept-task-section-title').innerHTML = `
-          <i data-lucide="list-checks" class="w-5 h-5 text-sky-400"></i>
-          <span>${cfg.title} メンバー全員の割り当て任務一覧</span>
-        `;
-        document.getElementById('dept-task-section-sub').textContent = `上層部モード：${cfg.title}の隊員に割り当てられた個別行動指示を表示中。`;
-      } else {
-        displayTasks = allTasks.filter(t => t.userId === currentUser.id);
-        document.getElementById('dept-task-section-title').innerHTML = `
-          <i data-lucide="list-checks" class="w-5 h-5 text-sky-400"></i>
-          <span>${escapeHTML(currentUser.name)} さん専用の個人任務リスト</span>
-        `;
-        document.getElementById('dept-task-section-sub').textContent = 'あなた個人に割り当てられた行動指示（日付・時間・場所・内容）を表示中。';
-      }
-
-      const listEl = document.getElementById('dept-personal-tasks-list');
-      if (displayTasks.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-8 bg-slate-950/60 rounded-2xl border border-dashed border-slate-800 space-y-2">
-            <i data-lucide="inbox" class="w-8 h-8 text-slate-600 mx-auto"></i>
-            <p class="text-sm font-medium text-slate-400">現在割り当てられている任務はありません。</p>
-          </div>
-        `;
-      } else {
-        listEl.innerHTML = displayTasks.map(t => {
-          const assignee = getUserById(t.userId);
-          return `
-            <div class="p-4 rounded-2xl border ${t.completed ? 'bg-slate-950/50 border-slate-800 opacity-75' : 'bg-slate-950/80 border-slate-700 shadow-sm'} transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-start gap-3.5">
-                <button
-                  type="button"
-                  data-ev="${escapeHTML(t.eventId)}"
-                  data-asg="${escapeHTML(t.id)}"
-                  class="dept-task-toggle mt-1 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition cursor-pointer ${t.completed ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-slate-900 border-slate-600 hover:border-sky-400'}"
-                >
-                  ${t.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-                </button>
-                <div class="space-y-1.5">
-                  <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <span class="font-mono font-bold px-2.5 py-0.5 rounded-md bg-sky-600/30 text-sky-300 border border-sky-500/30">${escapeHTML(t.eventDate)}</span>
-                    <span class="font-bold px-2.5 py-0.5 rounded-md bg-slate-800 text-sky-200 border border-slate-700">⏰ ${escapeHTML(t.time)}</span>
-                    <span class="font-bold px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">📍 ${escapeHTML(t.location)}</span>
-                    <span class="font-bold px-2.5 py-0.5 rounded-md bg-slate-800 text-white border border-slate-600">担当: ${escapeHTML(assignee.name)}</span>
-                  </div>
-                  <p class="text-sm sm:text-base font-bold ${t.completed ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHTML(t.action)}</p>
-                  <div class="text-[11px] text-slate-400">作戦名: ${escapeHTML(t.eventTitle)}</div>
-                </div>
-              </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full self-end sm:self-center shrink-0 ${t.completed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
-                ${t.completed ? '✓ 完了済' : '進行中 / 待機'}
-              </span>
-            </div>
-          `;
-        }).join('');
-
-        listEl.querySelectorAll('.dept-task-toggle').forEach(btn => {
-          btn.addEventListener('click', () => {
-            toggleAssignmentComplete(btn.getAttribute('data-ev'), btn.getAttribute('data-asg'));
-          });
-        });
-      }
-
-      document.getElementById('dept-roster-heading').textContent = `${cfg.title} 所属隊員名簿（${deptMembers.length}名）`;
-      const rosterGrid = document.getElementById('dept-roster-grid');
-      if (deptMembers.length === 0) {
-        rosterGrid.innerHTML = `<p class="text-xs text-slate-500 col-span-full">現在この部隊に配属されている隊員はいません。</p>`;
-      } else {
-        rosterGrid.innerHTML = deptMembers.map(m => `
-          <div class="p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0">
-              ${escapeHTML(m.id)}
-            </div>
-            <div class="min-w-0">
-              <div class="font-bold text-sm text-slate-100 truncate">${escapeHTML(m.name)}</div>
-              <div class="text-[11px] text-slate-500 font-mono">ID: ${escapeHTML(m.id)}</div>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function renderCalendarView() {
-      const actionArea = document.getElementById('calendar-action-area');
-      const canEdit = isUpperManagement(currentUser);
-
-      if (canEdit) {
-        actionArea.innerHTML = `
-          <button type="button" id="open-add-event-btn" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>任務日・予定を追加</span>
-          </button>
-        `;
-        const addBtn = document.getElementById('open-add-event-btn');
-        if (addBtn) addBtn.addEventListener('click', () => openEventModal(''));
-      } else {
-        actionArea.innerHTML = `
-          <div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400">
-            <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i>
-            <span>閲覧モード（予定クリックで行動指示を確認）</span>
-          </div>
-        `;
-      }
-
-      const year = calendarDate.getFullYear();
-      const month = calendarDate.getMonth();
-      document.getElementById('calendar-month-label').textContent = `${year}年 ${month + 1}月`;
-      document.getElementById('month-events-heading').innerHTML = `
-        <i data-lucide="list" class="w-4 h-4 text-sky-400"></i>
-        <span>${year}年${month + 1}月の任務・予定一覧</span>
-      `;
-
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const todayStr = getTodayISO();
-
-      const grid = document.getElementById('calendar-grid');
-      let cellsHTML = '';
-
-      for (let i = 0; i < firstDay; i++) {
-        cellsHTML += `<div class="min-h-[88px] sm:min-h-[108px] bg-slate-950/60 border-r border-b border-slate-800 p-1.5"></div>`;
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const dayEvents = events.filter(e => e.date === dateStr);
-        const isToday = dateStr === todayStr;
-
-        const eventBadges = dayEvents.map(ev => `
-          <button
-            type="button"
-            data-ev-id="${escapeHTML(ev.id)}"
-            class="cal-ev-badge w-full text-left text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded truncate font-semibold transition hover:opacity-90 cursor-pointer flex items-center justify-between gap-1 ${getTargetDotClass(ev.target)}"
-          >
-            <span class="truncate">${escapeHTML(ev.title)}</span>
-            <span class="text-[9px] bg-black/35 px-1 rounded shrink-0">${(ev.assignments || []).length}</span>
-          </button>
-        `).join('');
-
-        cellsHTML += `
-          <div
-            data-cell-date="${dateStr}"
-            class="cal-day-cell min-h-[88px] sm:min-h-[108px] bg-slate-900 border-r border-b border-slate-800 p-1.5 flex flex-col gap-1 transition ${canEdit ? 'hover:bg-slate-800/80 cursor-pointer' : ''} ${isToday ? 'bg-sky-950/35' : ''}"
-          >
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-sky-600 text-white' : 'text-slate-300'}">${day}</span>
-              ${canEdit ? '<span class="text-[10px] text-slate-600">+</span>' : ''}
-            </div>
-            <div class="space-y-1 overflow-y-auto max-h-[72px]">${eventBadges}</div>
-          </div>
-        `;
-      }
-
-      const totalCells = firstDay + daysInMonth;
-      const remainder = totalCells % 7;
-      if (remainder !== 0) {
-        for (let i = 0; i < 7 - remainder; i++) {
-          cellsHTML += `<div class="min-h-[88px] sm:min-h-[108px] bg-slate-950/60 border-r border-b border-slate-800 p-1.5"></div>`;
+        if (filterVal !== "ALL" && u.department !== filterVal) {
+          return false;
         }
-      }
-
-      grid.innerHTML = cellsHTML;
-
-      grid.querySelectorAll('.cal-day-cell').forEach(cell => {
-        if (!canEdit) return;
-        cell.addEventListener('click', () => openEventModal(cell.getAttribute('data-cell-date')));
+        return true;
       });
 
-      grid.querySelectorAll('.cal-ev-badge').forEach(badge => {
-        badge.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openMissionDetailModal(badge.getAttribute('data-ev-id'));
-        });
-      });
-
-      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-      const monthEvents = events
-        .filter(e => (e.date || '').startsWith(monthPrefix))
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
-      const listContainer = document.getElementById('month-events-list');
-      if (monthEvents.length === 0) {
-        listContainer.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">この月の予定はまだ登録されていません。</p>`;
-      } else {
-        listContainer.innerHTML = monthEvents.map(ev => {
-          const assignCount = (ev.assignments || []).length;
-          return `
-            <div
-              data-open-ev="${escapeHTML(ev.id)}"
-              class="month-ev-item p-4 rounded-2xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/70 hover:border-sky-500/40 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
-            >
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-mono font-bold text-slate-200 bg-slate-900 px-2.5 py-0.5 rounded-lg border border-slate-700">${escapeHTML(ev.date)}</span>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(ev.target)}">${escapeHTML(ev.target)}</span>
-                  <span class="text-sm font-bold text-slate-100">${escapeHTML(ev.title)}</span>
-                </div>
-                ${ev.description ? `<p class="text-xs text-slate-400 pl-1">${escapeHTML(ev.description)}</p>` : ''}
-              </div>
-              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-sky-300">個別行動リスト: ${assignCount} 件</span>
-                <span class="px-3 py-1.5 bg-sky-600 text-white rounded-xl text-xs font-semibold">${canEdit ? '行動指示を編集' : '詳細を見る'}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        listContainer.querySelectorAll('.month-ev-item').forEach(item => {
-          item.addEventListener('click', () => openMissionDetailModal(item.getAttribute('data-open-ev')));
-        });
-      }
-
-      refreshIconsSafe();
-    }
-
-    function openEventModal(presetDate = '') {
-      if (!isUpperManagement(currentUser)) {
-        showToast('予定を追加できるのは上層部のみです', 'error');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">該当するメンバーはいません。</td></tr>`;
         return;
       }
-      const modal = document.getElementById('event-modal');
-      document.getElementById('event-date').value = presetDate || getTodayISO();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      refreshIconsSafe();
+
+      tbody.innerHTML = list.map((u) => `
+        <tr>
+          <td><code>${escapeHtml(u.id)}</code></td>
+          <td>${escapeHtml(u.name)}</td>
+          <td><span class="badge">${escapeHtml(u.department)}</span></td>
+          <td>${escapeHtml(u.role === "admin" ? "管理者（全部署閲覧可）" : u.role === "senior" ? "上級スタッフ" : "一般メンバー")}</td>
+        </tr>
+      `).join("");
     }
 
-    function closeEventModal() {
-      const modal = document.getElementById('event-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.getElementById('add-event-form').reset();
-    }
+    function addEventItem() {
+      showFeedback("calFeedback", "");
+      if (!state.currentUser || !state.db) return;
+      const dateVal = document.getElementById("calDate").value;
+      const deptVal = document.getElementById("calDept").value;
+      const assigneeVal = document.getElementById("calAssignee").value.trim();
+      const titleVal = document.getElementById("calTitle").value.trim();
 
-    function openMissionDetailModal(eventId) {
-      const ev = events.find(e => e.id === eventId);
-      if (!ev) return;
-      activeMissionEventId = eventId;
-      resetAssignmentForm();
-      renderMissionDetailContent(eventId);
-      const modal = document.getElementById('mission-detail-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      refreshIconsSafe();
-    }
-
-    function closeMissionDetailModal() {
-      activeMissionEventId = null;
-      const modal = document.getElementById('mission-detail-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderMissionDetailContent(eventId) {
-      const ev = events.find(e => e.id === eventId);
-      if (!ev) return;
-      const canEdit = isUpperManagement(currentUser);
-
-      document.getElementById('md-date').textContent = ev.date;
-      document.getElementById('md-target').textContent = ev.target;
-      document.getElementById('md-title').textContent = ev.title;
-      document.getElementById('md-desc-box').textContent =
-        ev.description ? `【全体概要】${ev.description}` : '【全体概要】特記事項なし';
-
-      const upperEditor = document.getElementById('md-upper-editor');
-      const deleteEventArea = document.getElementById('md-delete-event-area');
-
-      if (canEdit) {
-        upperEditor.classList.remove('hidden');
-        const userSelect = document.getElementById('assign-user-id');
-        const prevVal = userSelect.value;
-        userSelect.innerHTML = users.map(u => `
-          <option value="${escapeHTML(u.id)}">${escapeHTML(u.name)}（${escapeHTML(u.role)}）</option>
-        `).join('');
-        if (prevVal && users.some(u => u.id === prevVal)) userSelect.value = prevVal;
-
-        deleteEventArea.innerHTML = `
-          <button type="button" id="delete-mission-event-btn" class="px-3 py-2 bg-rose-950/60 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            <span>この任務日ごと削除</span>
-          </button>
-        `;
-        const delEvBtn = document.getElementById('delete-mission-event-btn');
-        if (delEvBtn) {
-          delEvBtn.addEventListener('click', async () => {
-            await removeEventRecord(ev.id);
-            closeMissionDetailModal();
-            renderCalendarView();
-            showToast('任務日を削除しました', 'info');
-          });
-        }
-      } else {
-        upperEditor.classList.add('hidden');
-        deleteEventArea.innerHTML = `<span class="text-xs text-slate-500">※ 行動指示の編集は上層部のみ可能です</span>`;
+      if (!dateVal || !titleVal) {
+        showFeedback("calFeedback", "日付と予定・任務内容を入力してください。", true);
+        return;
       }
 
-      const list = (ev.assignments || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-      document.getElementById('md-assign-count').textContent = `${list.length} 件`;
+      const newRef = push(ref(state.db, "portal/events"));
+      set(newRef, {
+        id: newRef.key,
+        date: dateVal,
+        department: deptVal,
+        assignee: assigneeVal || "全員",
+        title: titleVal,
+        createdBy: state.currentUser.id,
+        createdAt: Date.now()
+      }).then(() => {
+        document.getElementById("calTitle").value = "";
+        document.getElementById("calAssignee").value = "";
+        showFeedback("calFeedback", "予定を追加しました。");
+      }).catch((err) => {
+        showFeedback("calFeedback", "追加エラー: " + err.message, true);
+      });
+    }
 
-      const listContainer = document.getElementById('md-assignments-list');
+    function renderEvents() {
+      const box = document.getElementById("eventList");
+      if (!box) return;
+      const items = Object.values(state.events || {}).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      if (items.length === 0) {
+        box.innerHTML = `<p class="muted">予定はまだありません。</p>`;
+        return;
+      }
+      box.innerHTML = items.map((ev) => `
+        <div class="chat-item" style="margin-bottom:8px;">
+          <div class="chat-meta">${escapeHtml(ev.date)} | <span class="badge">${escapeHtml(ev.department)}</span> | 担当: ${escapeHtml(ev.assignee || "全員")}</div>
+          <div>${escapeHtml(ev.title)}</div>
+        </div>
+      `).join("");
+    }
+
+    function addTaskItem() {
+      if (!state.currentUser || !state.db) return;
+      const input = document.getElementById("taskInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const newRef = push(ref(state.db, `portal/tasks/${state.currentUser.id}`));
+      set(newRef, {
+        id: newRef.key,
+        title: text,
+        done: false,
+        createdAt: Date.now()
+      }).then(() => {
+        input.value = "";
+      });
+    }
+
+    function toggleTaskItem(taskId, currentDone) {
+      if (!state.currentUser || !state.db) return;
+      update(ref(state.db, `portal/tasks/${state.currentUser.id}/${taskId}`), {
+        done: !currentDone
+      });
+    }
+
+    function deleteTaskItem(taskId) {
+      if (!state.currentUser || !state.db) return;
+      remove(ref(state.db, `portal/tasks/${state.currentUser.id}/${taskId}`));
+    }
+
+    function renderTasks() {
+      const box = document.getElementById("taskList");
+      if (!box || !state.currentUser) return;
+      const userTasks = state.tasks[state.currentUser.id] || {};
+      const list = Object.values(userTasks);
       if (list.length === 0) {
-        listContainer.innerHTML = `<div class="text-center py-6 bg-slate-950/60 rounded-xl border border-dashed border-slate-800 text-xs text-slate-500">この日にはまだ個別行動リストが登録されていません。</div>`;
-      } else {
-        listContainer.innerHTML = list.map(asg => {
-          const member = getUserById(asg.userId);
-          const isMine = asg.userId === currentUser.id;
-          return `
-            <div class="p-3.5 rounded-xl border ${isMine ? 'border-amber-500/40 bg-amber-950/20' : 'border-slate-800 bg-slate-950/60'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span class="font-bold px-2.5 py-0.5 rounded bg-slate-800 text-white border border-slate-700">👤 ${escapeHTML(member.name)}</span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(member.role)}">${escapeHTML(member.role)}</span>
-                  <span class="font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">⏰ ${escapeHTML(asg.time)}</span>
-                  <span class="font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">📍 ${escapeHTML(asg.location)}</span>
-                  ${asg.completed ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ 完了</span>' : ''}
-                </div>
-                <p class="text-sm font-semibold text-slate-100 pl-0.5">${escapeHTML(asg.action)}</p>
-              </div>
-              ${canEdit ? `
-                <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-                  <button type="button" data-edit-asg="${escapeHTML(asg.id)}" class="asg-edit-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition cursor-pointer">編集</button>
-                  <button type="button" data-del-asg="${escapeHTML(asg.id)}" class="asg-del-btn px-2.5 py-1.5 bg-rose-950/60 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-lg text-xs font-semibold transition cursor-pointer">削除</button>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
-
-        listContainer.querySelectorAll('.asg-edit-btn').forEach(btn => {
-          btn.addEventListener('click', () => startEditAssignment(ev.id, btn.getAttribute('data-edit-asg')));
-        });
-
-        listContainer.querySelectorAll('.asg-del-btn').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const asgId = btn.getAttribute('data-del-asg');
-            ev.assignments = (ev.assignments || []).filter(a => a.id !== asgId);
-            await upsertEventRecord(ev);
-            renderMissionDetailContent(ev.id);
-            renderCalendarView();
-            refreshIconsSafe();
-            showToast('個別行動リストから削除しました', 'info');
-          });
-        });
+        box.innerHTML = `<p class="muted">タスクはありません。</p>`;
+        return;
       }
-    }
+      box.innerHTML = list.map((t) => `
+        <div class="row" style="justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);">
+          <label class="row" style="gap:10px; cursor:pointer; flex:1;">
+            <input type="checkbox" ${t.done ? "checked" : ""} data-task-toggle="${escapeHtml(t.id)}" data-task-done="${t.done ? "1" : "0"}" style="width:auto;" />
+            <span class="${t.done ? "task-done" : ""}">${escapeHtml(t.title)}</span>
+          </label>
+          <button type="button" class="danger" data-task-del="${escapeHtml(t.id)}" style="padding:4px 10px;">削除</button>
+        </div>
+      `).join("");
 
-    function startEditAssignment(eventId, assignId) {
-      const ev = events.find(e => e.id === eventId);
-      if (!ev) return;
-      const asg = (ev.assignments || []).find(a => a.id === assignId);
-      if (!asg) return;
-
-      document.getElementById('assign-edit-id').value = asg.id;
-      document.getElementById('assign-user-id').value = asg.userId;
-      document.getElementById('assign-time').value = asg.time;
-      document.getElementById('assign-location').value = asg.location;
-      document.getElementById('assign-action').value = asg.action;
-
-      document.getElementById('md-form-heading').innerHTML = `
-        <i data-lucide="edit-3" class="w-4 h-4 text-amber-400"></i>
-        <span>個別行動リストを編集中</span>
-      `;
-      document.getElementById('assign-submit-btn').innerHTML = `
-        <i data-lucide="check" class="w-3.5 h-3.5"></i>
-        <span>更新保存</span>
-      `;
-      document.getElementById('md-cancel-edit-btn').classList.remove('hidden');
-      refreshIconsSafe();
-    }
-
-    function resetAssignmentForm() {
-      document.getElementById('assign-edit-id').value = '';
-      document.getElementById('assign-time').value = '';
-      document.getElementById('assign-location').value = '';
-      document.getElementById('assign-action').value = '';
-
-      document.getElementById('md-form-heading').innerHTML = `
-        <i data-lucide="user-plus" class="w-4 h-4"></i>
-        <span>個別行動リストを追加（隊員の部隊ページへ自動配信）</span>
-      `;
-      document.getElementById('assign-submit-btn').innerHTML = `
-        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-        <span>リスト追加</span>
-      `;
-      document.getElementById('md-cancel-edit-btn').classList.add('hidden');
-    }
-
-    function renderCommsView() {
-      refreshUserUIHeaders();
-      const canManageAll = isUpperManagement(currentUser);
-      const pill = document.getElementById('comms-count-pill');
-      if (pill) pill.textContent = String(messages.length);
-
-      const pinnedMsgs = messages.filter(m => m.pinned);
-      const pinnedArea = document.getElementById('comms-pinned-area');
-      const pinnedList = document.getElementById('comms-pinned-list');
-
-      if (pinnedMsgs.length > 0) {
-        pinnedArea.classList.remove('hidden');
-        pinnedList.innerHTML = pinnedMsgs.map(m => {
-          const sender = getUserById(m.userId);
-          return `
-            <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <span class="font-bold text-amber-300 mr-1.5">[${escapeHTML(sender.name)}]</span>
-                <span class="text-slate-200">${escapeHTML(m.text)}</span>
-              </div>
-              ${canManageAll ? `<button type="button" data-pin-id="${escapeHTML(m.id)}" class="msg-pin-btn text-[11px] text-amber-400 hover:underline shrink-0 cursor-pointer">ピン解除</button>` : ''}
-            </div>
-          `;
-        }).join('');
-      } else {
-        pinnedArea.classList.add('hidden');
-      }
-
-      const container = document.getElementById('comms-messages-container');
-      if (messages.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">まだメッセージはありません。最初の連絡を送信してください。</div>`;
-      } else {
-        container.innerHTML = messages.map(m => {
-          const sender = getUserById(m.userId);
-          const isMine = m.userId === currentUser.id;
-          const canDelete = isMine || canManageAll;
-
-          const catBadge =
-            m.category === '緊急共有' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' :
-            m.category === '作戦報告' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' :
-            m.category === '質問・確認' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' :
-            'bg-slate-800 text-slate-300 border border-slate-700';
-
-          return `
-            <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
-              <div class="max-w-2xl w-full sm:w-auto rounded-2xl p-4 border shadow-sm ${isMine ? 'bg-sky-950/40 border-sky-500/30' : 'bg-slate-900 border-slate-800'}">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-bold text-xs text-slate-100">${escapeHTML(sender.name)}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${getRoleBadgeClass(sender.role)}">${escapeHTML(sender.role)}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${catBadge}">${escapeHTML(m.category || '一般連絡')}</span>
-                  </div>
-                  <span class="text-[10px] font-mono text-slate-500">${escapeHTML(m.timestamp)}</span>
-                </div>
-                <p class="text-sm text-slate-100 whitespace-pre-wrap break-words leading-relaxed">${escapeHTML(m.text)}</p>
-                <div class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-end gap-3 text-[11px]">
-                  ${canManageAll ? `
-                    <button type="button" data-pin-id="${escapeHTML(m.id)}" class="msg-pin-btn text-slate-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer">
-                      <i data-lucide="pin" class="w-3 h-3"></i>
-                      <span>${m.pinned ? 'ピン解除' : '重要固定'}</span>
-                    </button>
-                  ` : ''}
-                  ${canDelete ? `
-                    <button type="button" data-del-msg-id="${escapeHTML(m.id)}" class="msg-del-btn text-slate-500 hover:text-rose-400 flex items-center gap-1 cursor-pointer">
-                      <i data-lucide="trash-2" class="w-3 h-3"></i>
-                      <span>削除</span>
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-        container.scrollTop = container.scrollHeight;
-      }
-
-      document.querySelectorAll('.msg-pin-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (!isUpperManagement(currentUser)) return;
-          const msgId = btn.getAttribute('data-pin-id');
-          const msg = messages.find(m => m.id === msgId);
-          if (!msg) return;
-          await upsertMessageRecord({ ...msg, pinned: !msg.pinned });
-          renderCommsView();
-          refreshIconsSafe();
+      box.querySelectorAll("[data-task-toggle]").forEach((el) => {
+        el.addEventListener("change", () => {
+          toggleTaskItem(el.dataset.taskToggle, el.dataset.taskDone === "1");
         });
       });
-
-      document.querySelectorAll('.msg-del-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const msgId = btn.getAttribute('data-del-msg-id');
-          const msg = messages.find(m => m.id === msgId);
-          if (!msg) return;
-          if (msg.userId !== currentUser.id && !isUpperManagement(currentUser)) return;
-          await removeMessageRecord(msgId);
-          renderCommsView();
-          refreshIconsSafe();
-          showToast('メッセージを削除しました', 'info');
+      box.querySelectorAll("[data-task-del]").forEach((el) => {
+        el.addEventListener("click", () => {
+          deleteTaskItem(el.dataset.taskDel);
         });
       });
     }
 
-    // ---------------------------------------------------------
-    // 10. モーダル制御（プロフィール / Firebase設定）
-    // ---------------------------------------------------------
-    function openProfileModal() {
-      if (!currentUser) return;
-      document.getElementById('prof-readonly-id').textContent = currentUser.id;
-      document.getElementById('prof-readonly-role').textContent = currentUser.role;
-      document.getElementById('prof-display-name').value = currentUser.name;
-      const modal = document.getElementById('profile-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      refreshIconsSafe();
+    function sendChatMessage() {
+      if (!state.currentUser || !state.db) return;
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const newRef = push(ref(state.db, "portal/messages"));
+      set(newRef, {
+        senderId: state.currentUser.id,
+        senderName: state.currentUser.name,
+        department: state.currentUser.department,
+        text,
+        createdAt: Date.now()
+      }).then(() => {
+        input.value = "";
+      });
     }
 
-    function closeProfileModal() {
-      const modal = document.getElementById('profile-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function renderMessages() {
+      const log = document.getElementById("chatLog");
+      if (!log) return;
+      const msgs = Object.values(state.messages || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (msgs.length === 0) {
+        log.innerHTML = `<p class="muted">メッセージはまだありません。</p>`;
+        return;
+      }
+      log.innerHTML = msgs.map((m) => {
+        const timeStr = m.createdAt ? new Date(m.createdAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) : "";
+        return `
+          <div class="chat-item">
+            <div class="chat-meta">${escapeHtml(m.senderName || m.senderId)} (${escapeHtml(m.department || "")}) ・ ${escapeHtml(timeStr)}</div>
+            <div>${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join("");
+      log.scrollTop = log.scrollHeight;
     }
 
-    function syncConfigFieldsFromObject(cfg) {
-      document.getElementById('fb-field-apikey').value = (cfg && cfg.apiKey) || '';
-      document.getElementById('fb-field-projectid').value = (cfg && cfg.projectId) || '';
-      document.getElementById('fb-field-dburl').value = (cfg && cfg.databaseURL) || '';
-      document.getElementById('fb-field-authdomain').value = (cfg && cfg.authDomain) || '';
-      document.getElementById('fb-field-appid').value = (cfg && cfg.appId) || '';
+    function saveUserAccount() {
+      showFeedback("adminFeedback", "");
+      if (!state.currentUser || !canAccessAllDepartments(state.currentUser) || !state.db) return;
+
+      const uid = document.getElementById("admUserId").value.trim();
+      const uname = document.getElementById("admName").value.trim();
+      const upass = document.getElementById("admPass").value;
+      const udept = document.getElementById("admDept").value;
+      const urole = document.getElementById("admRole").value;
+
+      if (!uid || !uname || !upass) {
+        showFeedback("adminFeedback", "ユーザーID・表示名・パスワードを入力してください。", true);
+        return;
+      }
+
+      const finalDept = uid === "C03" ? "技術部隊" : udept;
+      const finalRole = uid === "C03" ? "admin" : urole;
+
+      const payload = {
+        id: uid,
+        name: uname,
+        password: upass,
+        department: finalDept,
+        role: finalRole,
+        canViewAllDepts: finalRole === "admin" || uid === "C03"
+      };
+
+      set(ref(state.db, `portal/users/${uid}`), payload).then(() => {
+        showFeedback("adminFeedback", `${uid}（${uname}）をFirebaseに同期保存しました。`);
+      }).catch((err) => {
+        showFeedback("adminFeedback", "保存エラー: " + err.message, true);
+      });
     }
 
-    function openFirebaseModal() {
-      let currentCfg = null;
-      try {
-        const savedRaw = localStorage.getItem(STORAGE_KEY_FB_CONFIG);
-        if (savedRaw) currentCfg = parseFirebaseConfigInput(savedRaw);
-        else if (DEFAULT_FIREBASE_CONFIG) currentCfg = DEFAULT_FIREBASE_CONFIG;
-      } catch (_) {}
-
-      const ta = document.getElementById('fb-config-input');
-      if (currentCfg) {
-        ta.value = JSON.stringify(currentCfg, null, 2);
-        syncConfigFieldsFromObject(currentCfg);
-      } else {
-        ta.value = '';
-        syncConfigFieldsFromObject(null);
-      }
-
-      updateSyncStatusUI(isFirebaseConnected);
-      const modal = document.getElementById('firebase-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      refreshIconsSafe();
-    }
-
-    function closeFirebaseModal() {
-      const modal = document.getElementById('firebase-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // ---------------------------------------------------------
-    // 11. 全ボタン・フォームイベントバインド＆初期化
-    // ---------------------------------------------------------
-    function bindAllEvents() {
-      // ログインフォーム（C03常時ログイン保証）
-      const loginForm = document.getElementById('login-form');
-      if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          try {
-            ensureMasterAdminExists();
-            const idInput = (document.getElementById('login-id').value || '').trim();
-            const pwInput = (document.getElementById('login-password').value || '').trim();
-            const errBox = document.getElementById('login-error');
-
-            // 1. 管理者 C03 はいかなる状態でもログイン可能
-            if (idInput.toLowerCase() === 'c03' && pwInput === 'koiso3150') {
-              const masterRec = users.find(u => u.id === 'C03') || { ...MASTER_ADMIN_USER };
-              currentUser = { ...masterRec, id: 'C03', role: '上層部', isMaster: true };
-              if (errBox) errBox.classList.add('hidden');
-              try {
-                sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ id: 'C03' }));
-              } catch (_) {}
-              enterApp();
-              return;
-            }
-
-            // 2. 登録済みユーザー照合
-            const matched = users.find(
-              u => u && String(u.id).toLowerCase() === idInput.toLowerCase() && String(u.password) === pwInput
-            );
-
-            if (matched) {
-              currentUser = { ...matched };
-              if (errBox) errBox.classList.add('hidden');
-              try {
-                sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ id: matched.id }));
-              } catch (_) {}
-              enterApp();
-            } else {
-              if (errBox) errBox.classList.remove('hidden');
-              refreshIconsSafe();
-            }
-          } catch (err) {
-            console.warn('Login handler fallback:', err);
-            showToast('ログイン処理中に問題が発生しました。再試行してください', 'error');
-          }
-        });
-      }
-
-      const togglePwBtn = document.getElementById('toggle-login-pw');
-      if (togglePwBtn) {
-        togglePwBtn.addEventListener('click', () => {
-          const pwEl = document.getElementById('login-password');
-          if (!pwEl) return;
-          const isPwd = pwEl.type === 'password';
-          pwEl.type = isPwd ? 'text' : 'password';
-          togglePwBtn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
-          refreshIconsSafe();
-        });
-      }
-
-      // Firebase設定モーダル開閉ボタン
-      ['open-fb-login-btn', 'open-fb-header-btn', 'open-fb-maint-btn'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.addEventListener('click', openFirebaseModal);
-      });
-      ['close-fb-modal-btn', 'cancel-fb-modal-btn'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.addEventListener('click', closeFirebaseModal);
-      });
-
-      const fbForm = document.getElementById('firebase-config-form');
-      if (fbForm) {
-        fbForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const rawText = (document.getElementById('fb-config-input').value || '').trim();
-          let cfg = null;
-
-          if (rawText) {
-            try {
-              cfg = parseFirebaseConfigInput(rawText);
-            } catch (_) {
-              showToast('firebaseConfig の形式が正しくありません', 'error');
-              return;
-            }
-          }
-
-          const fApiKey = (document.getElementById('fb-field-apikey').value || '').trim();
-          const fProjectId = (document.getElementById('fb-field-projectid').value || '').trim();
-          const fDbUrl = (document.getElementById('fb-field-dburl').value || '').trim();
-          const fAuthDomain = (document.getElementById('fb-field-authdomain').value || '').trim();
-          const fAppId = (document.getElementById('fb-field-appid').value || '').trim();
-
-          cfg = {
-            ...(cfg || {}),
-            ...(fApiKey ? { apiKey: fApiKey } : {}),
-            ...(fProjectId ? { projectId: fProjectId } : {}),
-            ...(fDbUrl ? { databaseURL: fDbUrl } : {}),
-            ...(fAuthDomain ? { authDomain: fAuthDomain } : {}),
-            ...(fAppId ? { appId: fAppId } : {})
-          };
-
-          if (!cfg.apiKey || !cfg.projectId) {
-            showToast('apiKey と projectId を入力してください', 'error');
-            return;
-          }
-
-          cfg.databaseURL = inferDatabaseUrl(cfg);
-          try {
-            localStorage.setItem(STORAGE_KEY_FB_CONFIG, JSON.stringify(cfg, null, 2));
-          } catch (_) {}
-
-          const ok = await connectToFirebase(cfg, false);
-          if (ok) closeFirebaseModal();
-        });
-      }
-
-      const disconnBtn = document.getElementById('disconnect-fb-btn');
-      if (disconnBtn) {
-        disconnBtn.addEventListener('click', async () => {
-          try {
-            localStorage.removeItem(STORAGE_KEY_FB_CONFIG);
-          } catch (_) {}
-          cleanupFirebaseListeners();
-          if (getApps().length > 0) {
-            for (const existingApp of getApps()) {
-              try { await deleteApp(existingApp); } catch (_) {}
-            }
-          }
-          fbApp = null;
-          fbDb = null;
-          fbAuth = null;
-          updateSyncStatusUI(false, 'ローカル動作中');
-          document.getElementById('fb-config-input').value = '';
-          syncConfigFieldsFromObject(null);
-          showToast('ローカル動作モードに戻しました', 'info');
-        });
-      }
-
-      // ナビゲーション＆サイドバー
-      const brandHome = document.getElementById('brand-home-btn');
-      if (brandHome) brandHome.addEventListener('click', () => navigateTo('dashboard'));
-
-      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-      if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileSidebar);
-
-      const sidebarOverlay = document.getElementById('sidebar-overlay');
-      if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeMobileSidebar);
-
-      document.querySelectorAll('.nav-item').forEach(item => {
-        item.addEventListener('click', () => {
-          const target = item.getAttribute('data-nav');
-          if (target) navigateTo(target);
-        });
-      });
-
-      const logoutBtn = document.getElementById('logout-btn');
-      if (logoutBtn) logoutBtn.addEventListener('click', logoutUser);
-
-      // プロフィール変更モーダル
-      ['open-profile-header-btn', 'open-profile-sidebar-btn', 'dash-profile-btn'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.addEventListener('click', openProfileModal);
-      });
-      ['close-profile-modal-btn', 'cancel-profile-modal-btn'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.addEventListener('click', closeProfileModal);
-      });
-
-      const profileForm = document.getElementById('profile-form');
-      if (profileForm) {
-        profileForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          if (!currentUser) return;
-          const newName = (document.getElementById('prof-display-name').value || '').trim();
-          if (!newName) return;
-          const updated = { ...currentUser, name: newName };
-          currentUser = updated;
-          await upsertUserRecord(updated);
-          refreshUserUIHeaders();
-          closeProfileModal();
-          if (currentView === 'dashboard') renderDashboard();
-          if (['combat', 'intel', 'tech'].includes(currentView)) renderDepartmentView(currentView);
-          if (currentView === 'comms') renderCommsView();
-          if (currentView === 'maintenance') renderMaintenance();
-          refreshIconsSafe();
-          showToast(`表示名を「${newName}」に変更しました`);
-        });
-      }
-
-      // ダッシュボードショートカット
-      const dashCommsBtn = document.getElementById('dash-comms-btn');
-      if (dashCommsBtn) dashCommsBtn.addEventListener('click', () => navigateTo('comms'));
-
-      const dashCalLink = document.getElementById('dash-calendar-link');
-      if (dashCalLink) dashCalLink.addEventListener('click', () => navigateTo('calendar'));
-
-      // 通知ベル＆サウンド
-      const soundBtn = document.getElementById('sound-toggle-btn');
-      if (soundBtn) soundBtn.addEventListener('click', toggleNotificationSound);
-
-      const bellBtn = document.getElementById('notif-bell-btn');
-      if (bellBtn) {
-        bellBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleNotifDropdown();
-        });
-      }
-
-      const enableBrowserNotifBtn = document.getElementById('enable-browser-notif-btn');
-      if (enableBrowserNotifBtn) enableBrowserNotifBtn.addEventListener('click', requestBrowserNotificationPermission);
-
-      const clearNotifBtn = document.getElementById('clear-notif-history-btn');
-      if (clearNotifBtn) clearNotifBtn.addEventListener('click', clearNotifHistory);
-
-      document.addEventListener('click', (e) => {
-        const wrapper = document.getElementById('notif-bell-wrapper');
-        const dropdown = document.getElementById('notif-dropdown');
-        if (wrapper && dropdown && !wrapper.contains(e.target)) {
-          dropdown.classList.add('hidden');
-        }
-      });
-
-      // 部署タスク表示切替
-      const tabMine = document.getElementById('tab-dept-mine');
-      if (tabMine) {
-        tabMine.addEventListener('click', () => {
-          deptTaskFilter = 'mine';
-          renderDepartmentView(currentView);
-          refreshIconsSafe();
-        });
-      }
-      const tabAll = document.getElementById('tab-dept-all');
-      if (tabAll) {
-        tabAll.addEventListener('click', () => {
-          deptTaskFilter = 'all';
-          renderDepartmentView(currentView);
-          refreshIconsSafe();
-        });
-      }
-
-      // カレンダー月移動
-      const prevBtn = document.getElementById('prev-month-btn');
-      if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-          calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
-          renderCalendarView();
-        });
-      }
-      const nextBtn = document.getElementById('next-month-btn');
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
-          renderCalendarView();
-        });
-      }
-      const todayBtn = document.getElementById('today-month-btn');
-      if (todayBtn) {
-        todayBtn.addEventListener('click', () => {
-          calendarDate = new Date();
-          renderCalendarView();
-        });
-      }
-
-      // 新規予定モーダル
-      ['close-event-modal-btn', 'cancel-event-modal-btn'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.addEventListener('click', closeEventModal);
-      });
-
-      const addEventForm = document.getElementById('add-event-form');
-      if (addEventForm) {
-        addEventForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          if (!isUpperManagement(currentUser)) return;
-          const date = document.getElementById('event-date').value;
-          const title = (document.getElementById('event-title').value || '').trim();
-          const target = document.getElementById('event-target').value;
-          const description = (document.getElementById('event-desc').value || '').trim();
-          if (!date || !title) return;
-
-          const newEvt = {
-            id: 'evt-' + Date.now(),
-            date,
-            title,
-            target,
-            description,
-            assignments: []
-          };
-          await upsertEventRecord(newEvt);
-          closeEventModal();
-          renderCalendarView();
-          showToast('任務日を登録しました');
-          openMissionDetailModal(newEvt.id);
-        });
-      }
-
-      // 任務日詳細モーダル
-      ['close-md-top-btn', 'close-md-bottom-btn'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.addEventListener('click', closeMissionDetailModal);
-      });
-
-      const cancelEditAsgBtn = document.getElementById('md-cancel-edit-btn');
-      if (cancelEditAsgBtn) {
-        cancelEditAsgBtn.addEventListener('click', () => {
-          resetAssignmentForm();
-          refreshIconsSafe();
-        });
-      }
-
-      const assignmentForm = document.getElementById('assignment-form');
-      if (assignmentForm) {
-        assignmentForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          if (!isUpperManagement(currentUser) || !activeMissionEventId) return;
-          const ev = events.find(item => item.id === activeMissionEventId);
-          if (!ev) return;
-
-          const editId = document.getElementById('assign-edit-id').value;
-          const userId = document.getElementById('assign-user-id').value;
-          const time = (document.getElementById('assign-time').value || '').trim();
-          const location = (document.getElementById('assign-location').value || '').trim();
-          const action = (document.getElementById('assign-action').value || '').trim();
-
-          if (!userId || !time || !location || !action) return;
-          if (!Array.isArray(ev.assignments)) ev.assignments = [];
-
-          const targetMember = getUserById(userId);
-          if (editId) {
-            const targetAsg = ev.assignments.find(a => a.id === editId);
-            if (targetAsg) {
-              targetAsg.userId = userId;
-              targetAsg.time = time;
-              targetAsg.location = location;
-              targetAsg.action = action;
-            }
-            showToast(`${targetMember.name} への行動指示を更新しました`);
-          } else {
-            ev.assignments.push({
-              id: 'asg-' + Date.now(),
-              userId,
-              time,
-              location,
-              action,
-              completed: false
-            });
-            showToast(`${targetMember.name} へ任務を配信しました`);
-          }
-
-          await upsertEventRecord(ev);
-          resetAssignmentForm();
-          renderMissionDetailContent(activeMissionEventId);
-          renderCalendarView();
-          checkScheduledMissions();
-          refreshIconsSafe();
-        });
-      }
-
-      // メンテナンス新規アカウント登録＆リセット
-      const addUserForm = document.getElementById('add-user-form');
-      if (addUserForm) {
-        addUserForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const idVal = (document.getElementById('new-user-id').value || '').trim();
-          const nameVal = (document.getElementById('new-user-name').value || '').trim();
-          const pwVal = (document.getElementById('new-user-pw').value || '').trim();
-          const roleVal = document.getElementById('new-user-role').value;
-
-          if (!idVal || !nameVal || !pwVal) return;
-          if (users.some(u => String(u.id).toLowerCase() === idVal.toLowerCase())) {
-            showToast(`ログインID「${idVal}」は既に登録されています`, 'error');
-            return;
-          }
-
-          await upsertUserRecord({ id: idVal, name: nameVal, password: pwVal, role: roleVal, isMaster: false });
-          addUserForm.reset();
-          renderMaintenance();
-          refreshIconsSafe();
-          showToast(`「${nameVal}（ID: ${idVal} / ${roleVal}）」を登録しました`);
-        });
-      }
-
-      const resetLocalBtn = document.getElementById('reset-local-data-btn');
-      if (resetLocalBtn) resetLocalBtn.addEventListener('click', resetLocalDataOnly);
-
-      // 全員連絡チャット送信
-      const commsForm = document.getElementById('comms-form');
-      if (commsForm) {
-        commsForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          if (!currentUser) return;
-          const input = document.getElementById('comms-input');
-          const category = document.getElementById('comms-category').value;
-          const text = (input.value || '').trim();
-          if (!text) return;
-
-          const newMsg = {
-            id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            userId: currentUser.id,
-            category,
-            text,
-            timestamp: formatNowTimestamp(),
-            createdAt: Date.now(),
-            pinned: false
-          };
-
-          input.value = '';
-          await upsertMessageRecord(newMsg);
-          renderCommsView();
-          refreshIconsSafe();
-        });
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        loadLocalData();
-        bindAllEvents();
-        refreshIconsSafe();
-
-        // セッション復帰確認（エラーがあってもログイン画面は常に操作可能）
-        try {
-          const savedSession = sessionStorage.getItem(STORAGE_KEY_SESSION);
-          if (savedSession) {
-            const parsed = JSON.parse(savedSession);
-            const validUser = parsed && parsed.id === 'C03'
-              ? { ...MASTER_ADMIN_USER, ...(users.find(u => u.id === 'C03') || {}) }
-              : users.find(u => u.id === parsed?.id);
-            if (validUser) {
-              currentUser = validUser;
-              enterApp();
-            }
-          }
-        } catch (_) {}
-
-        // Firebase設定があれば非同期で接続試行（失敗してもボタン・ログインはブロックしない）
-        let activeConfig = null;
-        try {
-          const savedConfigStr = localStorage.getItem(STORAGE_KEY_FB_CONFIG);
-          if (savedConfigStr) activeConfig = parseFirebaseConfigInput(savedConfigStr);
-          else if (DEFAULT_FIREBASE_CONFIG) activeConfig = DEFAULT_FIREBASE_CONFIG;
-        } catch (_) {}
-
-        if (activeConfig) {
-          await connectToFirebase(activeConfig, true);
-        } else {
-          updateSyncStatusUI(false);
-        }
-      } catch (err) {
-        console.warn('DOMContentLoaded safe fallback:', err);
-        ensureMasterAdminExists();
-        bindAllEvents();
-        refreshIconsSafe();
+    // すべてのボタン・入力イベントを登録
+    document.getElementById("btnLogin").addEventListener("click", handleLogin);
+    document.getElementById("loginPass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleLogin();
       }
     });
+    document.getElementById("btnLogout").addEventListener("click", handleLogout);
+    document.getElementById("btnReconnect").addEventListener("click", connectRealtimeDatabase);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("deptFilter").addEventListener("change", renderMembers);
+    document.getElementById("btnAddEvent").addEventListener("click", addEventItem);
+    document.getElementById("btnAddTask").addEventListener("click", addTaskItem);
+    document.getElementById("taskInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTaskItem();
+      }
+    });
+    document.getElementById("btnSendChat").addEventListener("click", sendChatMessage);
+    document.getElementById("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+    document.getElementById("btnSaveUser").addEventListener("click", saveUserAccount);
+
+    // ページ起動時に自動接続開始
+    connectRealtimeDatabase();
   </script>
 </body>
 </html>
