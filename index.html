@@ -3,642 +3,214 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>組織管理ポータル</title>
+  <title>SYNDICATE OPERATIONS - 統合組織管理ポータル</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    :root {
-      --bg-dark: #090d16;
-      --bg-card: #111827;
-      --bg-input: #0b101d;
-      --text-main: #f1f5f9;
-      --text-sub: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --border: #1e293b;
-      --success: #10b981;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; }
     body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
       margin: 0;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-      background: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.6;
+      padding: 0;
     }
-    button, input, select {
-      font-family: inherit;
-      font-size: 14px;
-    }
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: #1f2937;
-      color: var(--text-main);
-      border-radius: 6px;
-      padding: 8px 14px;
-      transition: 0.15s;
-    }
-    button:hover {
-      background: #374151;
-      border-color: var(--accent);
-    }
-    button.btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-    button.btn-primary:hover {
-      background: var(--accent-hover);
-    }
-    button.btn-danger {
-      background: #7f1d1d;
-      border-color: var(--danger);
-      color: #fecaca;
-    }
-    input, select {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    header {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-    .sync-badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: var(--text-sub);
-    }
-    .sync-badge.online {
-      color: #6ee7b7;
-      border-color: #065f46;
-    }
-    .wrap {
-      max-width: 1120px;
-      margin: 24px auto;
-      padding: 0 16px 48px;
-    }
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    .login-panel {
-      max-width: 380px;
-      margin: 60px auto;
-    }
-    .form-group {
-      margin-bottom: 14px;
-    }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-bottom: 5px;
-    }
-    .nav-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .nav-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 18px;
-    }
-    .flex-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .sub-text {
-      color: var(--text-sub);
-      font-size: 13px;
-    }
-    .error-text {
-      color: #fca5a5;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    .ok-text {
-      color: #6ee7b7;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      color: var(--text-sub);
-    }
-    .chat-area {
-      height: 260px;
-      overflow-y: auto;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 10px;
+    .app-shell {
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
-    .chat-bubble {
-      background: #131c31;
-      border: 1px solid #1e2d4a;
+    .topbar {
+      height: 60px;
+      background-color: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+    }
+    .layout-body {
+      flex: 1;
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+    .sidebar {
+      width: 240px;
+      background-color: #0f172a;
+      border-right: 1px solid #1e293b;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
       border-radius: 8px;
-      padding: 8px 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
     }
-    .task-done {
-      text-decoration: line-through;
-      color: var(--text-sub);
+    .nav-item:hover {
+      background-color: #1e293b;
+      color: #f8fafc;
+    }
+    .nav-item.active {
+      background-color: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      font-weight: 600;
+    }
+    .main-content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .panel {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    .grid-cols-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      border-color: #60a5fa;
+    }
+    .btn-primary {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-size: 13px;
     }
     .hidden {
       display: none !important;
     }
+    @media (max-width: 768px) {
+      .layout-body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #1e293b;
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+      }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="flex-row">
-      <span class="header-title">組織管理ポータル</span>
-      <span id="dbBadge" class="sync-badge">Firebase 自動接続中...</span>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="topbar">
+      <div class="brand-title">SYNDICATE OPERATIONS - 統合組織管理ポータル</div>
+      <div id="headerRight"></div>
+    </header>
+
+    <!-- 本体レイアウト（サイドバー + メイン領域） -->
+    <div class="layout-body">
+      <aside class="sidebar">
+        <button type="button" class="nav-item active" data-target="sec-dashboard">
+          <i data-lucide="layout-grid" style="width:16px;height:16px;"></i>
+          <span>概要</span>
+        </button>
+        <button type="button" class="nav-item" data-target="sec-schedule">
+          <i data-lucide="calendar" style="width:16px;height:16px;"></i>
+          <span>スケジュール</span>
+        </button>
+        <button type="button" class="nav-item" data-target="sec-tasks">
+          <i data-lucide="check-square" style="width:16px;height:16px;"></i>
+          <span>任務・タスク</span>
+        </button>
+        <button type="button" class="nav-item" data-target="sec-comms">
+          <i data-lucide="message-square" style="width:16px;height:16px;"></i>
+          <span>通信</span>
+        </button>
+      </aside>
+
+      <main class="main-content">
+        <section id="sec-dashboard" class="panel">
+          <h2 class="panel-title">概要</h2>
+          <div class="grid-cols-2">
+            <div class="panel" style="margin-bottom:0;"></div>
+            <div class="panel" style="margin-bottom:0;"></div>
+          </div>
+        </section>
+
+        <section id="sec-schedule" class="panel hidden">
+          <h2 class="panel-title">スケジュール</h2>
+        </section>
+
+        <section id="sec-tasks" class="panel hidden">
+          <h2 class="panel-title">任務・タスク</h2>
+        </section>
+
+        <section id="sec-comms" class="panel hidden">
+          <h2 class="panel-title">通信</h2>
+        </section>
+      </main>
     </div>
-    <div id="sessionArea" class="flex-row hidden">
-      <span id="sessionUser" class="sub-text"></span>
-      <button id="logoutBtn" type="button" class="btn-danger">ログアウト</button>
-    </div>
-  </header>
+  </div>
 
-  <main class="wrap">
-    <section id="loginSection" class="card login-panel">
-      <h2 style="margin-top:0; margin-bottom:16px;">ログイン</h2>
-      <div class="form-group">
-        <label for="idInput">ユーザーID</label>
-        <input id="idInput" type="text" placeholder="IDを入力" />
-      </div>
-      <div class="form-group">
-        <label for="passInput">パスワード</label>
-        <input id="passInput" type="password" placeholder="パスワードを入力" />
-      </div>
-      <button id="loginBtn" type="button" class="btn-primary" style="width:100%;">ログイン</button>
-      <div id="loginStatus"></div>
-    </section>
+  <script>
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
 
-    <section id="portalSection" class="hidden">
-      <div id="profileBanner" class="card"></div>
-
-      <nav class="nav-bar">
-        <button type="button" class="nav-btn active" data-section="members">部署・メンバー</button>
-        <button type="button" class="nav-btn" data-section="calendar">予定・任務</button>
-        <button type="button" class="nav-btn" data-section="tasks">個人タスク</button>
-        <button type="button" class="nav-btn" data-section="chat">通信</button>
-        <button id="adminNavBtn" type="button" class="nav-btn hidden" data-section="admin">管理者設定</button>
-      </nav>
-
-      <div id="sec-members" class="card sec-panel">
-        <h3 style="margin-top:0;">部署・メンバー一覧</h3>
-        <div class="flex-row" style="margin-bottom:10px;">
-          <label for="deptSelect" class="sub-text">部署絞り込み:</label>
-          <select id="deptSelect" style="max-width:220px;">
-            <option value="ALL">全部署</option>
-            <option value="戦闘部隊">戦闘部隊</option>
-            <option value="情報部隊">情報部隊</option>
-            <option value="技術部隊">技術部隊</option>
-            <option value="上層部">上層部</option>
-          </select>
-        </div>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>表示名</th><th>所属部署</th><th>権限</th></tr>
-          </thead>
-          <tbody id="membersTbody"></tbody>
-        </table>
-      </div>
-
-      <div id="sec-calendar" class="card sec-panel hidden">
-        <h3 style="margin-top:0;">予定・任務スケジュール</h3>
-        <div class="two-col">
-          <div>
-            <div class="form-group">
-              <label for="evDateInput">日付</label>
-              <input id="evDateInput" type="date" />
-            </div>
-            <div class="form-group">
-              <label for="evDeptInput">対象部署</label>
-              <select id="evDeptInput">
-                <option value="技術部隊">技術部隊</option>
-                <option value="戦闘部隊">戦闘部隊</option>
-                <option value="情報部隊">情報部隊</option>
-                <option value="上層部">上層部</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="evTitleInput">内容</label>
-              <input id="evTitleInput" type="text" placeholder="予定や任務内容を入力" />
-            </div>
-            <button id="evAddBtn" type="button" class="btn-primary">登録</button>
-            <div id="evStatus"></div>
-          </div>
-          <div id="evListArea"></div>
-        </div>
-      </div>
-
-      <div id="sec-tasks" class="card sec-panel hidden">
-        <h3 style="margin-top:0;">個人タスクリスト</h3>
-        <div class="flex-row" style="margin-bottom:12px;">
-          <input id="taskTitleInput" type="text" placeholder="タスクを入力" style="flex:1;" />
-          <button id="taskAddBtn" type="button" class="btn-primary">追加</button>
-        </div>
-        <div id="taskListArea"></div>
-      </div>
-
-      <div id="sec-chat" class="card sec-panel hidden">
-        <h3 style="margin-top:0;">リアルタイム通信</h3>
-        <div id="chatArea" class="chat-area"></div>
-        <div class="flex-row">
-          <input id="chatMsgInput" type="text" placeholder="メッセージを入力" style="flex:1;" />
-          <button id="chatSendBtn" type="button" class="btn-primary">送信</button>
-        </div>
-      </div>
-
-      <div id="sec-admin" class="card sec-panel hidden">
-        <h3 style="margin-top:0;">ユーザー・ID名・部署管理</h3>
-        <div class="two-col">
-          <div>
-            <div class="form-group">
-              <label for="admIdInput">ID</label>
-              <input id="admIdInput" type="text" placeholder="例: T01" />
-            </div>
-            <div class="form-group">
-              <label for="admNameInput">表示名</label>
-              <input id="admNameInput" type="text" placeholder="表示名を入力" />
-            </div>
-            <div class="form-group">
-              <label for="admPassInput">パスワード</label>
-              <input id="admPassInput" type="text" placeholder="パスワードを入力" />
-            </div>
-            <div class="form-group">
-              <label for="admDeptInput">所属部署</label>
-              <select id="admDeptInput">
-                <option value="技術部隊">技術部隊</option>
-                <option value="戦闘部隊">戦闘部隊</option>
-                <option value="情報部隊">情報部隊</option>
-                <option value="上層部">上層部</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="admRoleInput">権限</label>
-              <select id="admRoleInput">
-                <option value="member">一般メンバー</option>
-                <option value="senior">上級スタッフ</option>
-                <option value="admin">管理者（全部署閲覧可）</option>
-              </select>
-            </div>
-            <button id="admSaveBtn" type="button" class="btn-primary">保存・同期</button>
-            <div id="admStatus"></div>
-          </div>
-          <div class="sub-text">
-            <p>C03 は「技術部隊」に所属しつつ、全4部署（戦闘部隊・情報部隊・技術部隊・上層部）を閲覧できます。</p>
-            <p>全データは Firebase Realtime Database（<code>/portal</code>）でリアルタイム同期されます。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBC34TeEsT6ZK3cniX3-TMkJLbXp9a8juY",
-      authDomain: "iodasgjheilquroawjgp.firebaseapp.com",
-      databaseURL: "https://iodasgjheilquroawjgp-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "iodasgjheilquroawjgp",
-      storageBucket: "iodasgjheilquroawjgp.firebasestorage.app",
-      messagingSenderId: "697415735690",
-      appId: "1:697415735690:web:51843159d6446cd9419073"
-    };
-
-    const ADMIN_C03 = {
-      id: "C03",
-      name: "C03",
-      password: ["koiso", "3150"].join(""),
-      department: "技術部隊",
-      role: "admin",
-      canViewAllDepts: true
-    };
-
-    const store = {
-      db: null,
-      user: null,
-      users: { C03: { ...ADMIN_C03 } },
-      events: {},
-      tasks: {},
-      messages: {}
-    };
-
-    const esc = (str) => String(str ?? "").replace(/[&<>"']/g, (ch) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[ch]));
-
-    const showMsg = (id, text, isErr = false) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.innerHTML = text ? `<div class="${isErr ? "error-text" : "ok-text"}">${esc(text)}</div>` : "";
-    };
-
-    const hasAllDeptAccess = (u) => Boolean(u && (u.role === "admin" || u.canViewAllDepts));
-
-    function connectAuto() {
-      try {
-        const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "portal-app-" + Date.now());
-        const db = getDatabase(app);
-        store.db = db;
-
-        onValue(ref(db, ".info/connected"), (snap) => {
-          const badge = document.getElementById("dbBadge");
-          const online = Boolean(snap.val());
-          badge.textContent = online ? "Firebase リアルタイム同期中" : "Firebase 再接続中...";
-          badge.classList.toggle("online", online);
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.dataset.target;
+        document.querySelectorAll('.main-content > section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== targetId);
         });
-
-        onValue(ref(db, "portal/users"), (snap) => {
-          const raw = snap.val() || {};
-          const nextUsers = { ...raw };
-          nextUsers.C03 = {
-            ...ADMIN_C03,
-            ...(raw.C03 || {}),
-            id: "C03",
-            department: "技術部隊",
-            role: "admin",
-            canViewAllDepts: true
-          };
-          if (!raw.C03) {
-            set(ref(db, "portal/users/C03"), nextUsers.C03).catch(() => {});
-          }
-          store.users = nextUsers;
-          if (store.user && nextUsers[store.user.id]) {
-            store.user = nextUsers[store.user.id];
-            renderSession();
-          }
-          renderMembers();
-        });
-
-        onValue(ref(db, "portal/events"), (snap) => {
-          store.events = snap.val() || {};
-          renderEvents();
-        });
-
-        onValue(ref(db, "portal/tasks"), (snap) => {
-          store.tasks = snap.val() || {};
-          renderTasks();
-        });
-
-        onValue(ref(db, "portal/messages"), (snap) => {
-          store.messages = snap.val() || {};
-          renderChat();
-        });
-      } catch (err) {
-        const badge = document.getElementById("dbBadge");
-        badge.textContent = "接続エラー: " + err.message;
-        badge.classList.remove("online");
-      }
-    }
-
-    function renderSession() {
-      if (!store.user) return;
-      const all = hasAllDeptAccess(store.user);
-      document.getElementById("sessionUser").textContent =
-        `${store.user.name} (${store.user.id}) / ${store.user.department}${all ? " / 全部署閲覧可" : ""}`;
-      document.getElementById("profileBanner").innerHTML =
-        `<strong>${esc(store.user.name)}</strong>（ID: <code>${esc(store.user.id)}</code>） — 所属: <strong>${esc(store.user.department)}</strong>` +
-        (all ? ` <span class="sub-text">（全4部署を閲覧可能）</span>` : "");
-    }
-
-    function onLogin() {
-      showMsg("loginStatus", "");
-      const uid = document.getElementById("idInput").value.trim();
-      const upass = document.getElementById("passInput").value;
-      const target = store.users[uid];
-      if (!target || target.password !== upass) {
-        showMsg("loginStatus", "ユーザーIDまたはパスワードが正しくありません。", true);
-        return;
-      }
-      store.user = target;
-      document.getElementById("passInput").value = "";
-      document.getElementById("loginSection").classList.add("hidden");
-      document.getElementById("portalSection").classList.remove("hidden");
-      document.getElementById("sessionArea").classList.remove("hidden");
-      document.getElementById("adminNavBtn").classList.toggle("hidden", !hasAllDeptAccess(target));
-      renderSession();
-      renderMembers();
-      renderEvents();
-      renderTasks();
-      renderChat();
-    }
-
-    function onLogout() {
-      store.user = null;
-      document.getElementById("portalSection").classList.add("hidden");
-      document.getElementById("sessionArea").classList.add("hidden");
-      document.getElementById("loginSection").classList.remove("hidden");
-    }
-
-    function renderMembers() {
-      const tbody = document.getElementById("membersTbody");
-      if (!tbody || !store.user) return;
-      const filter = document.getElementById("deptSelect").value;
-      const all = hasAllDeptAccess(store.user);
-      const list = Object.values(store.users).filter((u) => {
-        if (!all && u.department !== store.user.department) return false;
-        if (filter !== "ALL" && u.department !== filter) return false;
-        return true;
-      });
-      tbody.innerHTML = list.map((u) => `
-        <tr>
-          <td><code>${esc(u.id)}</code></td>
-          <td>${esc(u.name)}</td>
-          <td>${esc(u.department)}</td>
-          <td>${esc(u.role === "admin" ? "管理者（全部署）" : u.role)}</td>
-        </tr>
-      `).join("");
-    }
-
-    function onAddEvent() {
-      showMsg("evStatus", "");
-      if (!store.db || !store.user) return;
-      const date = document.getElementById("evDateInput").value;
-      const dept = document.getElementById("evDeptInput").value;
-      const title = document.getElementById("evTitleInput").value.trim();
-      if (!date || !title) {
-        showMsg("evStatus", "日付と内容を入力してください。", true);
-        return;
-      }
-      const r = push(ref(store.db, "portal/events"));
-      set(r, { id: r.key, date, dept, title, by: store.user.id }).then(() => {
-        document.getElementById("evTitleInput").value = "";
-        showMsg("evStatus", "登録しました。");
-      });
-    }
-
-    function renderEvents() {
-      const area = document.getElementById("evListArea");
-      if (!area) return;
-      const items = Object.values(store.events);
-      area.innerHTML = items.length ? items.map((e) => `
-        <div class="chat-bubble" style="margin-bottom:8px;">
-          <div class="sub-text">${esc(e.date)} / ${esc(e.dept)}</div>
-          <div>${esc(e.title)}</div>
-        </div>
-      `).join("") : `<p class="sub-text">予定はありません。</p>`;
-    }
-
-    function onAddTask() {
-      if (!store.db || !store.user) return;
-      const inp = document.getElementById("taskTitleInput");
-      const title = inp.value.trim();
-      if (!title) return;
-      const r = push(ref(store.db, `portal/tasks/${store.user.id}`));
-      set(r, { id: r.key, title, done: false }).then(() => { inp.value = ""; });
-    }
-
-    function renderTasks() {
-      const area = document.getElementById("taskListArea");
-      if (!area || !store.user) return;
-      const list = Object.values(store.tasks[store.user.id] || {});
-      area.innerHTML = list.length ? list.map((t) => `
-        <div class="flex-row" style="justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border);">
-          <label class="flex-row" style="gap:8px; cursor:pointer; flex:1;">
-            <input type="checkbox" ${t.done ? "checked" : ""} data-task-id="${esc(t.id)}" data-task-done="${t.done ? "1" : "0"}" style="width:auto;" />
-            <span class="${t.done ? "task-done" : ""}">${esc(t.title)}</span>
-          </label>
-          <button type="button" class="btn-danger" data-task-del="${esc(t.id)}" style="padding:4px 10px;">削除</button>
-        </div>
-      `).join("") : `<p class="sub-text">タスクはありません。</p>`;
-
-      area.querySelectorAll("[data-task-id]").forEach((cb) => {
-        cb.addEventListener("change", () => {
-          update(ref(store.db, `portal/tasks/${store.user.id}/${cb.dataset.taskId}`), {
-            done: cb.dataset.taskDone !== "1"
-          });
-        });
-      });
-      area.querySelectorAll("[data-task-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          remove(ref(store.db, `portal/tasks/${store.user.id}/${btn.dataset.taskDel}`));
-        });
-      });
-    }
-
-    function onSendChat() {
-      if (!store.db || !store.user) return;
-      const inp = document.getElementById("chatMsgInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      const r = push(ref(store.db, "portal/messages"));
-      set(r, { sender: store.user.name, dept: store.user.department, text, at: Date.now() })
-        .then(() => { inp.value = ""; });
-    }
-
-    function renderChat() {
-      const area = document.getElementById("chatArea");
-      if (!area) return;
-      const list = Object.values(store.messages).sort((a, b) => (a.at || 0) - (b.at || 0));
-      area.innerHTML = list.length ? list.map((m) => `
-        <div class="chat-bubble">
-          <div class="sub-text">${esc(m.sender)} (${esc(m.dept || "")})</div>
-          <div>${esc(m.text)}</div>
-        </div>
-      `).join("") : `<p class="sub-text">メッセージはありません。</p>`;
-      area.scrollTop = area.scrollHeight;
-    }
-
-    function onSaveUser() {
-      showMsg("admStatus", "");
-      if (!store.db || !hasAllDeptAccess(store.user)) return;
-      const id = document.getElementById("admIdInput").value.trim();
-      const name = document.getElementById("admNameInput").value.trim();
-      const password = document.getElementById("admPassInput").value;
-      const deptSel = document.getElementById("admDeptInput").value;
-      const roleSel = document.getElementById("admRoleInput").value;
-      if (!id || !name || !password) {
-        showMsg("admStatus", "ID・表示名・パスワードを入力してください。", true);
-        return;
-      }
-      const department = id === "C03" ? "技術部隊" : deptSel;
-      const role = id === "C03" ? "admin" : roleSel;
-      set(ref(store.db, `portal/users/${id}`), {
-        id, name, password, department, role, canViewAllDepts: role === "admin" || id === "C03"
-      }).then(() => showMsg("admStatus", `${id} を保存・同期しました。`));
-    }
-
-    document.getElementById("loginBtn").addEventListener("click", onLogin);
-    document.getElementById("passInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); onLogin(); }
-    });
-    document.getElementById("logoutBtn").addEventListener("click", onLogout);
-    document.getElementById("deptSelect").addEventListener("change", renderMembers);
-    document.getElementById("evAddBtn").addEventListener("click", onAddEvent);
-    document.getElementById("taskAddBtn").addEventListener("click", onAddTask);
-    document.getElementById("taskTitleInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); onAddTask(); }
-    });
-    document.getElementById("chatSendBtn").addEventListener("click", onSendChat);
-    document.getElementById("chatMsgInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); onSendChat(); }
-    });
-    document.getElementById("admSaveBtn").addEventListener("click", onSaveUser);
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".sec-panel").forEach((p) => p.classList.toggle("hidden", p.id !== "sec-" + btn.dataset.section));
       });
     });
-
-    connectAuto();
   </script>
 </body>
 </html>
