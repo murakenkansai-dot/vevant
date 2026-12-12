@@ -73,17 +73,15 @@
 
   <!-- ==================== 1. ログイン画面 ==================== -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-[#0d192b] to-slate-950 p-4 relative">
-    <!-- 右上：Firebase Realtime Database 接続ステータス＆設定ボタン -->
+    <!-- 右上：Firebase Realtime Database 接続ステータス表示（サーバー変更はC03のみ） -->
     <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-40 flex items-center gap-2">
-      <button
-        type="button"
-        id="open-fb-login-btn"
-        class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-md flex items-center gap-2 transition cursor-pointer"
+      <div
+        class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-md flex items-center gap-2"
       >
         <span id="login-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
         <span id="login-sync-label">DB接続中...</span>
-        <i data-lucide="cloud-cog" class="w-4 h-4 text-sky-400"></i>
-      </button>
+        <i data-lucide="cloud" class="w-4 h-4 text-sky-400"></i>
+      </div>
     </div>
 
     <div class="w-full max-w-md bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
@@ -160,7 +158,7 @@
   <!-- ==================== 2. メインダッシュボード画面 ==================== -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
 
-    <!-- トップナビゲーションバー（スマホで横長にならないようスリム調整） -->
+    <!-- トップナビゲーションバー -->
     <header class="bg-slate-900/95 backdrop-blur-md text-slate-100 border-b border-slate-800 z-30 sticky top-0">
       <div class="flex items-center justify-between px-2.5 sm:px-4 lg:px-6 h-14 sm:h-16 gap-1.5">
         <!-- 左側：ハンバーガー（モバイル）＆ロゴ -->
@@ -181,16 +179,16 @@
 
         <!-- 右側：コンパクト操作ボタン群 -->
         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-          <!-- Firebase Realtime Database 設定ボタン（スマホはアイコン＋ドットのみ） -->
+          <!-- Firebase Realtime Database 設定ボタン（C03のみ表示） -->
           <button
             type="button"
             id="open-fb-header-btn"
-            title="Firebase Realtime Database 設定"
-            class="min-w-[36px] min-h-[36px] px-2 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
+            title="Firebase Realtime Database 設定（C03専用）"
+            class="hidden min-w-[36px] min-h-[36px] px-2 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs font-semibold transition items-center justify-center gap-1.5 cursor-pointer"
           >
             <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
             <span id="header-sync-text" class="hidden md:inline text-slate-200">DB接続中...</span>
-            <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+            <i data-lucide="cloud-cog" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
           </button>
 
           <!-- サウンドON/OFF切替 -->
@@ -238,7 +236,7 @@
             </div>
           </div>
 
-          <!-- プロフィール表示名変更ボタン（コンパクト） -->
+          <!-- プロフィール表示名変更ボタン -->
           <button
             type="button"
             id="open-profile-header-btn"
@@ -266,7 +264,7 @@
         </div>
       </div>
 
-      <!-- サブステータスバー（PC・タブレット表示専用にしてスマホの上部高さを節約） -->
+      <!-- サブステータスバー -->
       <div class="hidden sm:flex bg-slate-950/90 px-4 lg:px-6 py-1.5 text-xs text-slate-300 items-center justify-between border-t border-slate-800/80">
         <div class="flex items-center gap-2 truncate">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
@@ -443,7 +441,7 @@
             <div class="flex flex-wrap gap-2">
               <button type="button" id="open-fb-maint-btn" class="min-h-[42px] px-3.5 py-2 bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="cloud-cog" class="w-4 h-4"></i>
-                <span>Firebase Realtime Database 設定</span>
+                <span>サーバー変更（C03専用）</span>
               </button>
               <button type="button" id="reset-local-data-btn" class="min-h-[42px] px-3.5 py-2 bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -546,7 +544,7 @@
                   </div>
                   <p class="text-slate-400 leading-relaxed">
                     ・接続中は <code class="text-sky-300">/portal/users</code> とリアルタイム同期され、表示名・パスワード・所属部署の変更が全端末に反映されます。<br>
-                    ・管理者 <strong class="text-slate-200">C03</strong> は <strong class="text-emerald-300">技術部隊</strong> に所属しつつ、全部署の閲覧・任務割り当て・アカウント管理権限を持ちます。
+                    ・管理者 <strong class="text-slate-200">C03</strong> は <strong class="text-emerald-300">技術部隊</strong> に所属しつつ、全部署の閲覧・任務割り当て・サーバー変更・アカウント管理権限を持ちます。
                   </p>
                 </div>
               </div>
@@ -554,9 +552,8 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: 部署ページ（任務見出し＋個人の動き時系列＆部隊情報） ==================== -->
+        <!-- ==================== VIEW 3: 部署ページ ==================== -->
         <section id="view-department" class="view-section hidden space-y-5 sm:space-y-6">
-          <!-- 部署ヘッダーバナー -->
           <div id="dept-banner" class="rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-slate-800 relative overflow-hidden">
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-3.5 sm:gap-4">
@@ -577,7 +574,6 @@
             </div>
           </div>
 
-          <!-- 任務＆個人の動きセクション -->
           <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
             <div class="px-4 sm:px-6 py-4 bg-slate-950/60 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -590,7 +586,6 @@
                 </p>
               </div>
 
-              <!-- 管理者・上層部用：表示切り替えタブ -->
               <div id="dept-upper-filter-box" class="hidden bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center text-xs font-semibold">
                 <button
                   type="button"
@@ -614,7 +609,6 @@
             </div>
           </div>
 
-          <!-- 部隊所属メンバー一覧 -->
           <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-4 sm:p-6">
             <h3 class="font-bold text-slate-100 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
               <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
@@ -648,7 +642,6 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-            <!-- カレンダーグリッド (8cols) -->
             <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-800 p-3 sm:p-5 shadow-sm">
               <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-400 pb-2 border-b border-slate-800 mb-2">
                 <div class="text-rose-400">日</div>
@@ -662,7 +655,6 @@
               <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
             </div>
 
-            <!-- 選択日の予定・任務パネル (4cols) -->
             <div class="lg:col-span-4 bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-sm h-fit space-y-4">
               <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
@@ -858,10 +850,10 @@
           </div>
         </form>
 
-        <!-- フォームB: 個人の動きを登録 -->
+        <!-- フォームB: 個人の動きを登録（複数人選択対応） -->
         <form id="action-create-form" novalidate class="hidden space-y-3.5">
           <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/20 text-xs text-emerald-200">
-            選択した任務名の下に表示される「個人の動き（時間・担当者・行動内容）」を登録します。時系列順で自動的に並びます。
+            選択した任務名の下に「個人の動き」を登録します。対象メンバーは<strong>複数人同時に選択</strong>でき、時刻順に並びます。
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1">日付</label>
@@ -887,27 +879,25 @@
               class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1">開始時刻（時系列並び替え用）</label>
-              <input
-                type="time"
-                id="action-time-input"
-                value="09:00"
-                required
-                class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1">対象メンバー</label>
-              <select
-                id="action-assignee-select"
-                class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              ></select>
-            </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">開始時刻（時系列並び替え用）</label>
+            <input
+              type="time"
+              id="action-time-input"
+              value="09:00"
+              required
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-400 mb-1">個人の動き・行動内容</label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-400">対象メンバー（複数選択可）</label>
+              <span id="action-selected-count" class="text-[11px] font-bold text-emerald-300">0人選択中</span>
+            </div>
+            <div id="action-assignee-checklist" class="max-h-40 overflow-y-auto p-2 bg-slate-950 border border-slate-700 rounded-xl space-y-1.5"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">動き・行動内容</label>
             <input
               type="text"
               id="action-detail-input"
@@ -921,7 +911,7 @@
               閉じる
             </button>
             <button type="submit" class="min-h-[44px] px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold cursor-pointer">
-              個人の動きを登録
+              選択メンバーに動きを登録
             </button>
           </div>
         </form>
@@ -929,13 +919,13 @@
     </div>
   </div>
 
-  <!-- ==================== モーダル 3: Firebase Realtime Database 設定 ==================== -->
+  <!-- ==================== モーダル 3: サーバー変更画面（C03専用） ==================== -->
   <div id="fb-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
         <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
           <i data-lucide="cloud-cog" class="w-4 h-4 text-sky-400"></i>
-          <span>Firebase Realtime Database 接続設定</span>
+          <span>サーバー変更設定（C03専用）</span>
         </h3>
         <button type="button" id="close-fb-modal-btn" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -943,7 +933,7 @@
       </div>
       <form id="fb-config-form" novalidate class="p-5 sm:p-6 space-y-3.5 overflow-y-auto">
         <p class="text-xs text-slate-400">
-          ページを開くと自動で接続します。別のFirebaseプロジェクトへ切り替える場合は設定を入力して保存してください（同期パス: <code class="text-sky-300">/portal</code>）。
+          このサーバー変更画面は管理者 <strong class="text-amber-300">C03</strong> のみ操作できます（同期パス: <code class="text-sky-300">/portal</code>）。
         </p>
         <div>
           <label class="block text-xs font-bold text-slate-400 mb-1">Database URL</label>
@@ -1160,6 +1150,14 @@
       if (window.lucide) {
         window.lucide.createIcons();
       }
+    }
+
+    function isAdminUser(user) {
+      return Boolean(user && (user.id === "C03" || user.role === "admin" || user.canViewAllDepts === true));
+    }
+
+    function isServerAdmin(user) {
+      return Boolean(user && user.id === "C03");
     }
 
     // ==================== 初回アクセス時の通知許可確認ダイアログ ====================
@@ -1379,7 +1377,6 @@
           renderDashboard();
         });
 
-        // トーク（全員連絡）のリアルタイム監視と新着通知
         onValue(ref(db, "portal/messages"), (snap) => {
           const nextMessages = snap.val() || {};
           const nextEntries = Object.entries(nextMessages);
@@ -1414,10 +1411,6 @@
       }
     }
 
-    function isAdminUser(user) {
-      return Boolean(user && (user.id === "C03" || user.role === "admin" || user.canViewAllDepts === true));
-    }
-
     function canAccessDepartment(user, deptName) {
       if (!user) return false;
       if (isAdminUser(user)) return true;
@@ -1433,9 +1426,21 @@
       const u = state.currentUser;
       if (!u) return;
       const admin = isAdminUser(u);
+      const serverAdmin = isServerAdmin(u);
 
       const maintNav = document.getElementById("nav-maintenance");
       if (maintNav) maintNav.classList.toggle("hidden", !admin);
+
+      const fbHeaderBtn = document.getElementById("open-fb-header-btn");
+      if (fbHeaderBtn) {
+        fbHeaderBtn.classList.toggle("hidden", !serverAdmin);
+        fbHeaderBtn.classList.toggle("flex", serverAdmin);
+      }
+
+      const fbMaintBtn = document.getElementById("open-fb-maint-btn");
+      if (fbMaintBtn) {
+        fbMaintBtn.classList.toggle("hidden", !serverAdmin);
+      }
 
       const accessBadge = document.getElementById("dept-access-badge");
       if (accessBadge) accessBadge.textContent = admin ? "全4部署閲覧可" : u.department;
@@ -2106,10 +2111,18 @@
       if (formAction) formAction.classList.toggle("hidden", isMission);
     }
 
+    function updateSelectedAssigneesCount() {
+      const container = document.getElementById("action-assignee-checklist");
+      const badge = document.getElementById("action-selected-count");
+      if (!container || !badge) return;
+      const checkedCount = container.querySelectorAll('input[type="checkbox"]:checked').length;
+      badge.textContent = `${checkedCount}人選択中`;
+    }
+
     function populateActionModalOptions(targetDate) {
       const missionSel = document.getElementById("action-mission-select");
       const customInp = document.getElementById("action-mission-custom");
-      const assigneeSel = document.getElementById("action-assignee-select");
+      const checklistEl = document.getElementById("action-assignee-checklist");
 
       if (missionSel) {
         const existingMissions = buildMissionGroups((ev) => !targetDate || ev.date === targetDate);
@@ -2127,11 +2140,29 @@
         }
       }
 
-      if (assigneeSel) {
+      if (checklistEl) {
         const usersList = Object.values(state.users || {});
-        assigneeSel.innerHTML = usersList.map((u) =>
-          `<option value="${esc(u.id)}" ${state.currentUser && u.id === state.currentUser.id ? "selected" : ""}>${esc(u.name)}（${esc(u.id)} / ${esc(u.department)}）</option>`
-        ).join("");
+        const defaultId = state.currentUser?.id || (usersList[0]?.id ?? "");
+        checklistEl.innerHTML = usersList.map((u) => {
+          const checked = u.id === defaultId ? "checked" : "";
+          return `
+            <label class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 flex items-center gap-2.5 cursor-pointer text-xs">
+              <input
+                type="checkbox"
+                value="${esc(u.id)}"
+                ${checked}
+                class="w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0"
+              />
+              <span class="font-bold text-slate-100">${esc(u.name)}</span>
+              <span class="text-slate-400">(${esc(u.id)} / ${esc(u.department)})</span>
+            </label>
+          `;
+        }).join("");
+
+        checklistEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener("change", updateSelectedAssigneesCount);
+        });
+        updateSelectedAssigneesCount();
       }
     }
 
@@ -2204,37 +2235,45 @@
       const missionTitle = missionSelVal === "__CUSTOM__" ? missionCustomVal : missionSelVal;
 
       const timeVal = document.getElementById("action-time-input")?.value || "09:00";
-      const assigneeId = document.getElementById("action-assignee-select")?.value || state.currentUser.id;
+      const checkedBoxes = Array.from(
+        document.querySelectorAll('#action-assignee-checklist input[type="checkbox"]:checked')
+      );
+      const assigneeIds = checkedBoxes.map((cb) => cb.value);
       const detailVal = (document.getElementById("action-detail-input")?.value || "").trim();
 
-      if (!dateVal || !missionTitle || !detailVal) {
-        showToast("入力不足", "日付・任務名・個人の動きを入力してください。", "warn");
+      if (!dateVal || !missionTitle || assigneeIds.length === 0 || !detailVal) {
+        showToast("入力不足", "日付・任務名・1人以上の対象メンバー・動きを入力してください。", "warn");
         return;
       }
 
-      const targetUser = state.users[assigneeId] || state.currentUser;
-      const id = "act-" + Date.now();
-      const payload = {
-        id,
-        kind: "action",
-        type: "task",
-        date: dateVal,
-        missionTitle,
-        title: detailVal,
-        detail: detailVal,
-        time: timeVal,
-        assignee: targetUser.id,
-        assigneeName: targetUser.name,
-        department: targetUser.department,
-        createdBy: state.currentUser.id,
-        createdAt: Date.now()
-      };
+      const createdNames = [];
+      assigneeIds.forEach((assigneeId, idx) => {
+        const targetUser = state.users[assigneeId] || state.currentUser;
+        const id = `act-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`;
+        const payload = {
+          id,
+          kind: "action",
+          type: "task",
+          date: dateVal,
+          missionTitle,
+          title: detailVal,
+          detail: detailVal,
+          time: timeVal,
+          assignee: targetUser.id,
+          assigneeName: targetUser.name,
+          department: targetUser.department,
+          createdBy: state.currentUser.id,
+          createdAt: Date.now()
+        };
 
-      state.events[id] = payload;
+        state.events[id] = payload;
+        if (state.db) {
+          set(ref(state.db, `portal/events/${id}`), payload).catch(() => {});
+        }
+        createdNames.push(targetUser.name);
+      });
+
       saveLocalCache();
-      if (state.db) {
-        set(ref(state.db, `portal/events/${id}`), payload).catch(() => {});
-      }
 
       const detailInp = document.getElementById("action-detail-input");
       if (detailInp) detailInp.value = "";
@@ -2244,8 +2283,8 @@
       renderCalendar();
       renderDepartmentView();
       renderDashboard();
-      pushNotification("個人の動き登録", `${timeVal} ${targetUser.name}: ${detailVal}`, { alsoToast: false });
-      showToast("個人の動きを登録しました", `「${missionTitle}」の ${timeVal} に追加しました。`, "success");
+      pushNotification("個人の動き登録", `${timeVal} ${createdNames.join("・")}: ${detailVal}`, { alsoToast: false });
+      showToast("個人の動きを登録しました", `${createdNames.length}人分を「${missionTitle}」に追加しました。`, "success");
     }
 
     function renderChat() {
@@ -2346,6 +2385,10 @@
     }
 
     function openFbModal() {
+      if (!isServerAdmin(state.currentUser)) {
+        showToast("権限エラー", "サーバー変更画面は C03 のみ閲覧・操作できます。", "warn");
+        return;
+      }
       const cfg = state.fbConfig || DEFAULT_FIREBASE_CONFIG;
       const dbUrlEl = document.getElementById("fb-database-url");
       const apiKeyEl = document.getElementById("fb-api-key");
@@ -2361,6 +2404,10 @@
 
     function handleFbConfigSubmit(event) {
       event.preventDefault();
+      if (!isServerAdmin(state.currentUser)) {
+        showToast("権限エラー", "サーバー変更は C03 のみ実行できます。", "warn");
+        return;
+      }
       const nextCfg = {
         ...DEFAULT_FIREBASE_CONFIG,
         databaseURL: (document.getElementById("fb-database-url")?.value || "").trim() || DEFAULT_FIREBASE_CONFIG.databaseURL,
@@ -2373,7 +2420,7 @@
       } catch {}
       document.getElementById("fb-modal")?.classList.add("hidden");
       connectRealtimeDatabase(nextCfg);
-      showToast("Firebase 設定を保存しました", "Realtime Database へ再接続します。", "success");
+      showToast("サーバー設定を保存しました", "Realtime Database へ再接続します。", "success");
     }
 
     // 初回アクセス時の通知ダイアログボタン制御
@@ -2427,13 +2474,16 @@
     document.getElementById("cancel-profile-modal-btn")?.addEventListener("click", () => document.getElementById("profile-modal")?.classList.add("hidden"));
     document.getElementById("profile-update-form")?.addEventListener("submit", handleProfileSubmit);
 
-    document.getElementById("open-fb-login-btn")?.addEventListener("click", openFbModal);
     document.getElementById("open-fb-header-btn")?.addEventListener("click", openFbModal);
     document.getElementById("open-fb-maint-btn")?.addEventListener("click", openFbModal);
     document.getElementById("close-fb-modal-btn")?.addEventListener("click", () => document.getElementById("fb-modal")?.classList.add("hidden"));
     document.getElementById("cancel-fb-modal-btn")?.addEventListener("click", () => document.getElementById("fb-modal")?.classList.add("hidden"));
     document.getElementById("fb-config-form")?.addEventListener("submit", handleFbConfigSubmit);
     document.getElementById("fb-reset-default-btn")?.addEventListener("click", () => {
+      if (!isServerAdmin(state.currentUser)) {
+        showToast("権限エラー", "サーバー変更は C03 のみ実行できます。", "warn");
+        return;
+      }
       localStorage.removeItem(STORAGE_KEYS.fbConfig);
       state.fbConfig = { ...DEFAULT_FIREBASE_CONFIG };
       openFbModal();
